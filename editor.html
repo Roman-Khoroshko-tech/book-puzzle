@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор рівнів · Ще одну книжечку!</title>
+<style>
+* { box-sizing: border-box; }
+:root { font: 16px/1.4 system-ui,sans-serif; color: #30271f; background: #f5eee4; --line: #d9cbb9; --green: #315c49; }
+body { max-width: 1180px; margin: auto; padding: clamp(.8rem,3vw,2rem); }
+h1,h2,p { margin: 0; }
+h1,h2 { font-family: Georgia,serif; }
+h1 { font-size: clamp(1.65rem,5vw,2.5rem); }
+h2 { font-size: 1.25rem; margin-bottom: .6rem; }
+header,.levelbar,.actions,.preview-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+header,.preview-bar { justify-content: space-between; }
+.brand { color: var(--green); font-size: .85rem; font-weight: 700; }
+.levelbar { margin-top: 1rem; }
+button,input,select,textarea { font: inherit; }
+button,select,input,textarea { color: inherit; border: 1px solid var(--line); border-radius: .45rem; background: #fffdf7; }
+button { padding: .5rem .75rem; min-height: 40px; cursor: pointer; }
+button:hover { border-color: var(--green); }
+button:disabled { opacity: .5; cursor: default; }
+.primary { color: white; background: var(--green); border-color: var(--green); }
+.levelbar select { padding: .5rem; max-width: min(75vw,27rem); }
+#status { min-height: 1.6rem; margin: .45rem 0; color: var(--green); }
+#status.error { color: #943c29; }
+main { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: .9rem; }
+.settings { display: grid; gap: .9rem; }
+section { background: #fffaf1; border: 1px solid var(--line); padding: .9rem; border-radius: .85rem; min-width: 0; }
+#help { color: #6e5946; font-size: .86rem; margin-bottom: .65rem; }
+#grid-wrap { overflow: auto; max-height: 360px; padding: .5rem; border-radius: .55rem; background: #eee1cf; }
+#grid { position: relative; background-color: #f9eee0; background-image: linear-gradient(to right,#69492b2e 1px,transparent 1px),linear-gradient(to bottom,#69492b2e 1px,transparent 1px); }
+.grid-object { position: absolute; display: grid; place-items: center; overflow: hidden; border: 1px solid #8c5c33; background: #c9935380; pointer-events: none; font-size: .8rem; }
+.grid-object.decor { background: #8eb39ca8; border-color: #51765d; }
+.grid-object.active { outline: 2px solid #22684d; outline-offset: -2px; z-index: 1; }
+.card { border: 1px solid var(--line); border-radius: .55rem; margin: .6rem 0; padding: .55rem; }
+.card[data-active="true"] { border-color: var(--green); }
+.card-head { display: flex; align-items: center; gap: .4rem; justify-content: space-between; margin-bottom: .4rem; }
+.card-head button { padding: .25rem .5rem; min-height: 34px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap: .45rem; }
+.fields.geometry { grid-template-columns: repeat(4,minmax(0,1fr)); }
+label { font-size: .83rem; }
+.fields label { display: grid; gap: .2rem; }
+.fields input,.fields select { width: 100%; min-height: 36px; padding: .25rem .4rem; }
+.fields input[type="color"] { padding: .2rem; }
+.full { grid-column: 1/-1; }
+#preview { width: min(96vw,580px); height: min(94dvh,900px); padding: .55rem; border: 1px solid var(--line); border-radius: .8rem; background: #fffaf1; }
+#preview[open] { display: grid; grid-template-rows: auto minmax(0,1fr); gap: .4rem; }
+#preview::backdrop { background: #30271f99; }
+iframe { width: 100%; height: 100%; border: 0; border-radius: .55rem; }
+@media (max-width: 730px) { main { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<header>
+  <div><p class="brand">Ще одну книжечку!</p><h1>Редактор рівнів</h1></div>
+  <div class="actions">
+    <button id="import">Імпорт JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="export">Експорт JSON</button>
+    <button id="test" class="primary">▶ Тестувати</button>
+  </div>
+</header>
+<div class="levelbar">
+  <label>Рівень <select id="levels"></select></label>
+  <button id="new">+ Новий</button>
+  <button id="duplicate">Дублювати</button>
+</div>
+<p id="status" role="status"></p>
+<main>
+  <section aria-labelledby="shelves-title">
+    <h2 id="shelves-title">Шафа</h2>
+    <p id="help">Вибери полицю або декор у списку. Клік на сітці переміщує вибраний об’єкт.</p>
+    <div id="grid-wrap"><div id="grid" aria-label="Сітка шафи"></div></div>
+    <div id="shelves"></div>
+    <button id="add-shelf">+ Полиця</button>
+  </section>
+  <div class="settings">
+    <section aria-labelledby="meta-title">
+      <h2 id="meta-title">Налаштування рівня</h2>
+      <div id="meta" class="fields"></div>
+    </section>
+    <section aria-labelledby="books-title">
+      <h2 id="books-title">Книжки</h2>
+      <div id="books"></div>
+      <button id="add-book">+ Книжка</button>
+    </section>
+  </div>
+</main>
+<dialog id="preview">
+  <div class="preview-bar"><strong>Тест рівня</strong><button id="close-preview">Повернутися до редактора</button></div>
+  <iframe id="test-frame" title="Тестове проходження рівня" sandbox="allow-scripts"></iframe>
+</dialog>
+<script type="application/json" id="editor-levels">{
+  "levels": [
+    {
+      "id": "first",
+      "title": "Місце для ще однієї",
+      "hint": "Постав чотири тонкі книги, а п’яту поверни та поклади зверху.",
+      "cells": [
+        {
+          "id": "top",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 11
+        },
+        {
+          "id": "plant",
+          "x": 13,
+          "y": 0,
+          "w": 5,
+          "h": 11,
+          "decor": [
+            {
+              "x": 0,
+              "y": 4,
+              "w": 5,
+              "h": 7,
+              "icon": "🪴"
+            }
+          ]
+        }
+      ],
+      "books": [
+        {
+          "id": "a",
+          "title": "Теплий чай",
+          "w": 3,
+          "h": 8,
+          "color": "#a65548"
+        },
+        {
+          "id": "b",
+          "title": "Листопад",
+          "w": 3,
+          "h": 8,
+          "color": "#547964"
+        },
+        {
+          "id": "c",
+          "title": "Тихий дім",
+          "w": 3,
+          "h": 8,
+          "color": "#715986"
+        },
+        {
+          "id": "d",
+          "title": "Ранкове світло",
+          "w": 3,
+          "h": 8,
+          "color": "#926328"
+        },
+        {
+          "id": "e",
+          "title": "Велика історія",
+          "w": 3,
+          "h": 12,
+          "color": "#465e83"
+        }
+      ]
+    },
+    {
+      "id": "genres",
+      "title": "Дві полиці, два світи",
+      "hint": "Згрупуй фентезі та детективи на окремих полицях.",
+      "cells": [
+        {
+          "id": "f",
+          "x": 0,
+          "y": 0,
+          "w": 10,
+          "h": 11
+        },
+        {
+          "id": "m",
+          "x": 11,
+          "y": 0,
+          "w": 11,
+          "h": 11,
+          "decor": [
+            {
+              "x": 7,
+              "y": 5,
+              "w": 4,
+              "h": 6,
+              "icon": "🧸"
+            }
+          ]
+        }
+      ],
+      "books": [
+        {
+          "id": "a",
+          "title": "Лісова брама",
+          "w": 4,
+          "h": 8,
+          "color": "#547964",
+          "genre": "Фентезі"
+        },
+        {
+          "id": "b",
+          "title": "Місяць над вежею",
+          "w": 6,
+          "h": 8,
+          "color": "#715986",
+          "genre": "Фентезі"
+        },
+        {
+          "id": "c",
+          "title": "Таємний лист",
+          "w": 3,
+          "h": 7,
+          "color": "#a65548",
+          "genre": "Детектив"
+        },
+        {
+          "id": "d",
+          "title": "Сліди на снігу",
+          "w": 4,
+          "h": 7,
+          "color": "#465e83",
+          "genre": "Детектив"
+        },
+        {
+          "id": "e",
+          "title": "Атлас відьом",
+          "w": 3,
+          "h": 10,
+          "color": "#926328",
+          "genre": "Фентезі"
+        }
+      ]
+    },
+    {
+      "id": "series",
+      "title": "Томи на своїх місцях",
+      "hint": "Збери томи кожної серії в один ряд за номерами зліва направо.",
+      "cells": [
+        {
+          "id": "s",
+          "x": 0,
+          "y": 0,
+          "w": 13,
+          "h": 10,
+          "decor": [
+            {
+              "x": 10,
+              "y": 4,
+              "w": 3,
+              "h": 6,
+              "icon": "🪴"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "x": 4,
+          "y": 11,
+          "w": 15,
+          "h": 9
+        }
+      ],
+      "books": [
+        {
+          "id": "s3",
+          "title": "Маяк · 3",
+          "w": 4,
+          "h": 9,
+          "color": "#465e83",
+          "series": "Маяк",
+          "volume": 3
+        },
+        {
+          "id": "t2",
+          "title": "Сад · 2",
+          "w": 5,
+          "h": 7,
+          "color": "#926328",
+          "series": "Сад",
+          "volume": 2
+        },
+        {
+          "id": "s1",
+          "title": "Маяк · 1",
+          "w": 3,
+          "h": 9,
+          "color": "#465e83",
+          "series": "Маяк",
+          "volume": 1
+        },
+        {
+          "id": "t1",
+          "title": "Сад · 1",
+          "w": 5,
+          "h": 7,
+          "color": "#926328",
+          "series": "Сад",
+          "volume": 1
+        },
+        {
+          "id": "s2",
+          "title": "Маяк · 2",
+          "w": 3,
+          "h": 9,
+          "color": "#465e83",
+          "series": "Маяк",
+          "volume": 2
+        },
+        {
+          "id": "t3",
+          "title": "Сад · 3",
+          "w": 5,
+          "h": 8,
+          "color": "#926328",
+          "series": "Сад",
+          "volume": 3
+        }
+      ],
+      "seriesOrder": [
+        "Маяк",
+        "Сад"
+      ]
+    },
+    {
+      "id": "window",
+      "title": "Полиця біля вікна",
+      "hint": "Атлас поклади на дві великі книги. Мініатюри збери разом.",
+      "cells": [
+        {
+          "id": "wide",
+          "x": 0,
+          "y": 0,
+          "w": 13,
+          "h": 12,
+          "decor": [
+            {
+              "x": 10,
+              "y": 5,
+              "w": 3,
+              "h": 7,
+              "icon": "🪴"
+            }
+          ]
+        },
+        {
+          "id": "mini",
+          "x": 4,
+          "y": 13,
+          "w": 9,
+          "h": 6
+        }
+      ],
+      "books": [
+        {
+          "id": "atlas",
+          "title": "Атлас хмар",
+          "w": 3,
+          "h": 10,
+          "color": "#465e83",
+          "genre": "Велике видання"
+        },
+        {
+          "id": "rain",
+          "title": "Після дощу",
+          "w": 3,
+          "h": 5,
+          "color": "#547964",
+          "genre": "Мініатюра"
+        },
+        {
+          "id": "forest",
+          "title": "Історії лісу",
+          "w": 4,
+          "h": 9,
+          "color": "#a65548",
+          "genre": "Велике видання"
+        },
+        {
+          "id": "light",
+          "title": "Світлячки",
+          "w": 2,
+          "h": 4,
+          "color": "#926328",
+          "genre": "Мініатюра"
+        },
+        {
+          "id": "sea",
+          "title": "Глибоке море",
+          "w": 6,
+          "h": 9,
+          "color": "#715986",
+          "genre": "Велике видання"
+        },
+        {
+          "id": "wind",
+          "title": "Тихий вітер",
+          "w": 4,
+          "h": 5,
+          "color": "#465e83",
+          "genre": "Мініатюра"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "Кіт",
+          "text": "О, ти навіть залишила місце для вазона."
+        },
+        {
+          "speaker": "Книголюбка",
+          "text": "Так. А на наступній полиці на нас чекає Пеннівайз."
+        }
+      ]
+    },
+    {
+      "id": "collection",
+      "title": "Колекція під наглядом Пеннівайза",
+      "hint": "Томи «Обсерваторії» постав зліва направо. Книжки жахів можна скласти стопкою.",
+      "cells": [
+        {
+          "id": "stars",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 10
+        },
+        {
+          "id": "crime",
+          "x": 2,
+          "y": 11,
+          "w": 11,
+          "h": 9,
+          "decor": [
+            {
+              "x": 7,
+              "y": 4,
+              "w": 4,
+              "h": 5,
+              "icon": "🤡",
+              "name": "Пеннівайз",
+              "bonusBook": "key"
+            }
+          ]
+        }
+      ],
+      "books": [
+        {
+          "id": "v3",
+          "title": "Обсерваторія · 3",
+          "w": 4,
+          "h": 9,
+          "color": "#465e83",
+          "series": "Обсерваторія",
+          "volume": 3
+        },
+        {
+          "id": "key",
+          "title": "Воно",
+          "w": 4,
+          "h": 7,
+          "color": "#a65548",
+          "genre": "Жахи"
+        },
+        {
+          "id": "v1",
+          "title": "Обсерваторія · 1",
+          "w": 3,
+          "h": 8,
+          "color": "#465e83",
+          "series": "Обсерваторія",
+          "volume": 1
+        },
+        {
+          "id": "clock",
+          "title": "Годинник опівночі",
+          "w": 5,
+          "h": 7,
+          "color": "#715986",
+          "genre": "Жахи"
+        },
+        {
+          "id": "v2",
+          "title": "Обсерваторія · 2",
+          "w": 5,
+          "h": 10,
+          "color": "#465e83",
+          "series": "Обсерваторія",
+          "volume": 2
+        }
+      ],
+      "seriesOrder": [
+        "Обсерваторія"
+      ]
+    },
+    {
+      "id": "level-6",
+      "title": "Гості на полиці",
+      "hint": "Збери томи про ліс разом. Книжки про космос постав окремо.",
+      "cells": [
+        {
+          "id": "shelf-1",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 10
+        },
+        {
+          "id": "shelf-2",
+          "x": 0,
+          "y": 11,
+          "w": 12,
+          "h": 10,
+          "decor": [
+            {
+              "x": 9,
+              "y": 7,
+              "w": 3,
+              "h": 3,
+              "icon": "🪐",
+              "name": "Сатурн",
+              "bonusBook": "book-4"
+            }
+          ]
+        }
+      ],
+      "books": [
+        {
+          "id": "book-1",
+          "title": "Лісові історії · 1",
+          "w": 4,
+          "h": 8,
+          "color": "#547964",
+          "genre": "Фентезі",
+          "series": "Лісові історії",
+          "volume": 1
+        },
+        {
+          "id": "book-2",
+          "title": "Лісові історії · 2",
+          "w": 4,
+          "h": 9,
+          "color": "#547964",
+          "genre": "Фентезі",
+          "series": "Лісові історії",
+          "volume": 2
+        },
+        {
+          "id": "book-3",
+          "title": "Лісові історії · 3",
+          "w": 4,
+          "h": 7,
+          "color": "#547964",
+          "genre": "Фентезі",
+          "series": "Лісові історії",
+          "volume": 3
+        },
+        {
+          "id": "book-4",
+          "title": "Кільця Сатурна",
+          "w": 4,
+          "h": 8,
+          "color": "#465e83",
+          "genre": "Космос"
+        },
+        {
+          "id": "book-5",
+          "title": "Подорож до зірок",
+          "w": 5,
+          "h": 7,
+          "color": "#715986",
+          "genre": "Космос"
+        }
+      ],
+      "seriesOrder": [
+        "Лісові історії"
+      ]
+    }
+  ]
+}
+</script>
+<script type="application/json" id="editor-game">"\u003c!doctype html>\n\u003chtml lang=\"uk\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n\u003cmeta name=\"theme-color\" content=\"#f8efe1\">\n\u003ctitle>Ще одну книжечку!\u003c/title>\n\u003cstyle>\n* { box-sizing: border-box; }\n:root {\n  color-scheme: light;\n  --ink: #3b2a23;\n  --muted: #715646;\n  --paper: #fff9ee;\n  --line: #dcc6ac;\n  color: var(--ink);\n  font: 16px/1.4 system-ui, sans-serif;\n}\nbody {\n  margin: 0;\n  min-height: 100vh;\n  background: radial-gradient(ellipse at 50% 0, #fff6e7, #efe0cc 80%);\n}\nbutton, select { font: inherit; }\nbutton { cursor: pointer; }\nbutton:disabled { cursor: default; opacity: .48; }\nbutton:focus-visible, select:focus-visible { outline: 3px solid #50785b; outline-offset: 2px; }\n[hidden] { display: none !important; }\n#game { width: min(100%, 36rem); margin: auto; padding: .9rem clamp(.65rem, 3vw, 1.5rem) 1.5rem; }\n.masthead { display: flex; align-items: center; gap: .55rem; }\n.brand-icon { background: #e8d2b8; border-radius: .7rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; }\nh1, h2, p { margin: 0; }\nh1, .level h2 { font-family: Georgia, serif; }\nh1 { font-size: clamp(1.15rem, 5vw, 1.85rem); line-height: 1.14; }\n.masthead p, .tip { color: var(--muted); font-size: .77rem; }\n.level { margin: .85rem 0 .7rem; }\n.level-row { display: flex; align-items: center; justify-content: space-between; color: #7b4c24; font-size: .85rem; }\nselect { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: .55rem; min-height: 36px; padding: .2rem .45rem; }\n.level h2 { font-size: 1.3rem; margin-top: .3rem; }\n#hint { color: var(--muted); font-size: .86rem; }\n#cabinet {\n  position: relative; isolation: isolate; margin: 0 auto; width: 100%;\n  max-width: min(28rem, max(16rem, 56svh)); container-type: inline-size;\n  border: clamp(7px, 2vw, 12px) solid #75452e;\n  border-radius: .85rem; background: repeating-linear-gradient(4deg,#865339,#865339 5px,#89563b 6px,#865339 9px);\n  box-shadow: 0 6px 0 #57321f, 0 10px 18px #68462f40, inset 0 0 0 1px #be8b65;\n}\n.shelf {\n  position: absolute; isolation: isolate;\n  background: repeating-linear-gradient(90deg,#d7a477,#d7a477 13px,#d4a073 14px,#d7a477 15px);\n  box-shadow: inset 0 6px 10px #633a3260, inset 0 -2px #6b412b;\n  touch-action: manipulation;\n}\n.decor { position: absolute; display: grid; place-items: center; background: #76503b30; border-radius: .4rem .4rem 0 0; font-size: 9cqw; pointer-events: none; }\n.book {\n  touch-action: none; user-select: none; color: white; border: 0;\n  background: linear-gradient(90deg,#ffffff28 4%,transparent 13% 86%,#0003 95%), var(--book);\n  box-shadow: inset 0 0 0 1px #0005, inset 0 0 0 3px #ffffff21;\n  border-radius: .23rem; font-weight: 700; text-shadow: 0 1px #0006;\n}\n.book[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 2px #fff1b9, inset 0 0 0 4px #483c22; }\n.shelved { position: absolute; display: grid; place-items: center; overflow: hidden; padding: 2px; font-size: clamp(.58rem,3.4cqw,.93rem); line-height: 1; }\n.shelved:not(.turned) span { writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; max-height: 100%; white-space: nowrap; }\n.shelved.turned span { white-space: nowrap; overflow: hidden; max-width: 100%; text-overflow: ellipsis; }\n.ghost { position: absolute; z-index: 4; pointer-events: none; background: #b8edaa80; border: 2px dashed #315633; border-radius: .2rem; }\n.feedback { min-height: 3.2rem; display: flex; align-items: center; gap: .5rem; justify-content: space-between; font-size: .85rem; }\n#status { color: #385538; }\n#status.error { color: #8b3428; }\n.workbench { border: 1px solid var(--line); border-radius: 1rem; padding: .65rem; background: var(--paper); }\n.tray-heading { display: flex; justify-content: space-between; align-items: baseline; }\n.tray-heading h2 { font-size: 1rem; }\n#count { font-size: .8rem; color: var(--muted); }\n#tray { margin: .4rem 0 .55rem; padding: .35rem; min-height: 4.1rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .3rem; border: 1px dashed var(--line); border-radius: .6rem; align-content: center; }\n#tray > span { grid-column: 1/-1; color: var(--muted); text-align: center; }\n.loose { min-height: 44px; padding: .25rem; font-size: .75rem; line-height: 1.15; overflow-wrap: anywhere; }\n.loose small { display: block; margin-top: .2rem; font-weight: 500; }\n.loose.turned::before { content: '↻ '; }\n.actions { display: grid; grid-template-columns: 1fr 1fr .85fr; gap: .3rem; }\n.actions button, #next { color: var(--ink); border: 1px solid var(--line); border-radius: .55rem; background: #f2e4d2; min-height: 44px; padding: .25rem; font-weight: 650; font-size: .77rem; }\n#next { flex: none; padding-inline: .65rem; background: #385b46; color: #fff; }\n.tip { margin-top: .5rem; }\n/* The shelf and bag share the available play space. */\nhtml, body { overscroll-behavior: none; }\nbody { min-height: 0; overflow: hidden; }\n#game {\n  height: 100vh;\n  height: 100dvh;\n  display: grid;\n  grid-template-rows: auto auto minmax(0,1fr) auto minmax(0,1fr);\n  gap: .3rem;\n  padding: max(.35rem, env(safe-area-inset-top)) clamp(.65rem,3vw,1.5rem)\n    max(.35rem, env(safe-area-inset-bottom));\n  touch-action: none;\n}\n.brand-icon { width: 2rem; height: 2rem; }\n.level { margin: 0; }\n.level-row { float: right; gap: .35rem; margin-left: .4rem; }\n.level h2 { font-size: 1.05rem; margin: 0; }\n#hint { font-size: .75rem; }\n#shelf-area { min-height: 0; display: grid; place-items: center; }\n#cabinet { max-width: none; border-width: 8px; }\n.feedback { min-height: 2.75rem; font-size: .78rem; }\n#status { line-height: 1.15; }\n.workbench {\n  display: grid;\n  grid-template-rows: 44px minmax(0,1fr) 44px auto;\n  min-height: 0;\n  padding: .35rem;\n  gap: .25rem;\n}\n.tray-heading { align-items: center; gap: .5rem; justify-content: start; }\n#count { margin-left: auto; }\n#paging { display: flex; gap: 3px; }\n#paging button {\n  width: 44px; height: 44px; padding: 0; font-size: 1.3rem; color: var(--ink);\n  background: #f2e4d2; border: 1px solid var(--line); border-radius: .55rem;\n}\n#tray {\n  display: flex; align-items: end; gap: 6px; margin: 0; padding: 5px;\n  min-height: 0; min-width: 0; overflow: clip;\n}\n.loose {\n  flex: none; display: grid; place-items: center; min-height: 0;\n  padding: 2px; line-height: 1; overflow: hidden; font-size: .7rem;\n}\n.loose:not(.turned) span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-height: 100%; overflow: hidden; }\n.loose.turned span { white-space: nowrap; overflow: hidden; max-width: 100%; text-overflow: ellipsis; }\n.loose.turned::before, .loose small { display: none; }\n.carried { position: fixed; z-index: 20; pointer-events: none; box-shadow: 0 8px 13px #36251c55; opacity: .93; }\n.in-hand { opacity: .22; }\n.tip { margin: 0; line-height: 1.15; }\n@media (max-height: 540px) {\n  .tip { display: none; }\n  .workbench { grid-template-rows: 44px minmax(0,1fr) 44px; }\n}\n\n@media (max-height: 540px) {\n  #game { grid-template-rows: auto auto minmax(0,4fr) auto minmax(0,5fr); }\n  .workbench { grid-template-rows: 32px minmax(0,1fr) 44px; }\n  #paging button { height: 32px; }\n}\n.loose { padding: 0; }\n\n#dialogue {\n  width: min(calc(100% - 2rem), 25rem);\n  border: 1px solid var(--line);\n  border-radius: 1rem;\n  background: var(--paper);\n  color: var(--ink);\n  padding: 1rem;\n}\n#dialogue::backdrop { background: #2e201a90; }\n#dialogue p + p { margin-top: .65rem; }\n#dialogue-next {\n  margin-top: 1rem;\n  min-height: 44px;\n  border: 0;\n  border-radius: .55rem;\n  padding: .45rem .8rem;\n  color: #fff;\n  background: #385b46;\n}\n\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cmain id=\"game\">\n  \u003cheader class=\"masthead\">\n    \u003cdiv class=\"brand-icon\" aria-hidden=\"true\">📚\u003c/div>\n    \u003cdiv>\u003ch1>Ще одну книжечку!\u003c/h1>\u003c/div>\n  \u003c/header>\n  \u003csection class=\"level\" aria-labelledby=\"title\">\n    \u003cdiv class=\"level-row\">\u003cselect id=\"levels\" aria-label=\"Вибір рівня\">\u003c/select>\u003cspan id=\"best\">\u003c/span>\u003c/div>\n    \u003ch2 id=\"title\">Завантаження…\u003c/h2>\n    \u003cp id=\"hint\">\u003c/p>\n  \u003c/section>\n  \u003cdiv id=\"shelf-area\">\u003cdiv id=\"cabinet\" aria-label=\"Книжкова шафа\">\u003c/div>\u003c/div>\n  \u003cdiv class=\"feedback\">\u003cp id=\"status\" role=\"status\">\u003c/p>\u003cbutton id=\"next\" hidden>Далі →\u003c/button>\u003c/div>\n  \u003csection class=\"workbench\" aria-labelledby=\"tray-title\">\n    \u003cdiv class=\"tray-heading\">\u003ch2 id=\"tray-title\">Сумка\u003c/h2>\u003cspan id=\"count\">\u003c/span>\u003cnav id=\"paging\" aria-label=\"Сторінки сумки\" hidden>\u003cbutton id=\"prev-page\" aria-label=\"Назад\">‹\u003c/button>\u003cbutton id=\"next-page\" aria-label=\"Уперед\">›\u003c/button>\u003c/nav>\u003c/div>\n    \u003cdiv id=\"tray\">\u003c/div>\n    \u003cdiv class=\"actions\">\n      \u003cbutton id=\"rotate\" disabled>↻ Повернути\u003c/button>\n      \u003cbutton id=\"undo\" disabled>↶ Скасувати\u003c/button>\n      \u003cbutton id=\"restart\">⟲ Заново\u003c/button>\n    \u003c/div>\n    \u003cp class=\"tip\">Утримуй книгу й поверни її двома пальцями.\u003c/p>\n  \u003c/section>\n  \u003cdialog id=\"dialogue\" aria-label=\"Розмова між рівнями\">\n    \u003cdiv id=\"dialogue-lines\">\u003c/div>\n    \u003cbutton id=\"dialogue-next\">До наступного рівня →\u003c/button>\n  \u003c/dialog>\n\u003c/main>\n\u003cscript type=\"application/json\" id=\"level-data\">{\n  \"levels\": [\n    {\n      \"id\": \"first\",\n      \"title\": \"Місце для ще однієї\",\n      \"hint\": \"Постав чотири тонкі книги, а п’яту поверни та поклади зверху.\",\n      \"cells\": [\n        {\n          \"id\": \"top\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 12,\n          \"h\": 11\n        },\n        {\n          \"id\": \"plant\",\n          \"x\": 13,\n          \"y\": 0,\n          \"w\": 5,\n          \"h\": 11,\n          \"decor\": [\n            {\n              \"x\": 0,\n              \"y\": 4,\n              \"w\": 5,\n              \"h\": 7,\n              \"icon\": \"🪴\"\n            }\n          ]\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"a\",\n          \"title\": \"Теплий чай\",\n          \"w\": 3,\n          \"h\": 8,\n          \"color\": \"#a65548\"\n        },\n        {\n          \"id\": \"b\",\n          \"title\": \"Листопад\",\n          \"w\": 3,\n          \"h\": 8,\n          \"color\": \"#547964\"\n        },\n        {\n          \"id\": \"c\",\n          \"title\": \"Тихий дім\",\n          \"w\": 3,\n          \"h\": 8,\n          \"color\": \"#715986\"\n        },\n        {\n          \"id\": \"d\",\n          \"title\": \"Ранкове світло\",\n          \"w\": 3,\n          \"h\": 8,\n          \"color\": \"#926328\"\n        },\n        {\n          \"id\": \"e\",\n          \"title\": \"Велика історія\",\n          \"w\": 3,\n          \"h\": 12,\n          \"color\": \"#465e83\"\n        }\n      ]\n    },\n    {\n      \"id\": \"genres\",\n      \"title\": \"Дві полиці, два світи\",\n      \"hint\": \"Згрупуй фентезі та детективи на окремих полицях.\",\n      \"cells\": [\n        {\n          \"id\": \"f\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 10,\n          \"h\": 11\n        },\n        {\n          \"id\": \"m\",\n          \"x\": 11,\n          \"y\": 0,\n          \"w\": 11,\n          \"h\": 11,\n          \"decor\": [\n            {\n              \"x\": 7,\n              \"y\": 5,\n              \"w\": 4,\n              \"h\": 6,\n              \"icon\": \"🧸\"\n            }\n          ]\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"a\",\n          \"title\": \"Лісова брама\",\n          \"w\": 4,\n          \"h\": 8,\n          \"color\": \"#547964\",\n          \"genre\": \"Фентезі\"\n        },\n        {\n          \"id\": \"b\",\n          \"title\": \"Місяць над вежею\",\n          \"w\": 6,\n          \"h\": 8,\n          \"color\": \"#715986\",\n          \"genre\": \"Фентезі\"\n        },\n        {\n          \"id\": \"c\",\n          \"title\": \"Таємний лист\",\n          \"w\": 3,\n          \"h\": 7,\n          \"color\": \"#a65548\",\n          \"genre\": \"Детектив\"\n        },\n        {\n          \"id\": \"d\",\n          \"title\": \"Сліди на снігу\",\n          \"w\": 4,\n          \"h\": 7,\n          \"color\": \"#465e83\",\n          \"genre\": \"Детектив\"\n        },\n        {\n          \"id\": \"e\",\n          \"title\": \"Атлас відьом\",\n          \"w\": 3,\n          \"h\": 10,\n          \"color\": \"#926328\",\n          \"genre\": \"Фентезі\"\n        }\n      ]\n    },\n    {\n      \"id\": \"series\",\n      \"title\": \"Томи на своїх місцях\",\n      \"hint\": \"Збери томи кожної серії в один ряд за номерами зліва направо.\",\n      \"cells\": [\n        {\n          \"id\": \"s\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 13,\n          \"h\": 10,\n          \"decor\": [\n            {\n              \"x\": 10,\n              \"y\": 4,\n              \"w\": 3,\n              \"h\": 6,\n              \"icon\": \"🪴\"\n            }\n          ]\n        },\n        {\n          \"id\": \"t\",\n          \"x\": 4,\n          \"y\": 11,\n          \"w\": 15,\n          \"h\": 9\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"s3\",\n          \"title\": \"Маяк · 3\",\n          \"w\": 4,\n          \"h\": 9,\n          \"color\": \"#465e83\",\n          \"series\": \"Маяк\",\n          \"volume\": 3\n        },\n        {\n          \"id\": \"t2\",\n          \"title\": \"Сад · 2\",\n          \"w\": 5,\n          \"h\": 7,\n          \"color\": \"#926328\",\n          \"series\": \"Сад\",\n          \"volume\": 2\n        },\n        {\n          \"id\": \"s1\",\n          \"title\": \"Маяк · 1\",\n          \"w\": 3,\n          \"h\": 9,\n          \"color\": \"#465e83\",\n          \"series\": \"Маяк\",\n          \"volume\": 1\n        },\n        {\n          \"id\": \"t1\",\n          \"title\": \"Сад · 1\",\n          \"w\": 5,\n          \"h\": 7,\n          \"color\": \"#926328\",\n          \"series\": \"Сад\",\n          \"volume\": 1\n        },\n        {\n          \"id\": \"s2\",\n          \"title\": \"Маяк · 2\",\n          \"w\": 3,\n          \"h\": 9,\n          \"color\": \"#465e83\",\n          \"series\": \"Маяк\",\n          \"volume\": 2\n        },\n        {\n          \"id\": \"t3\",\n          \"title\": \"Сад · 3\",\n          \"w\": 5,\n          \"h\": 8,\n          \"color\": \"#926328\",\n          \"series\": \"Сад\",\n          \"volume\": 3\n        }\n      ],\n      \"seriesOrder\": [\n        \"Маяк\",\n        \"Сад\"\n      ]\n    },\n    {\n      \"id\": \"window\",\n      \"title\": \"Полиця біля вікна\",\n      \"hint\": \"Атлас поклади на дві великі книги. Мініатюри збери разом.\",\n      \"cells\": [\n        {\n          \"id\": \"wide\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 13,\n          \"h\": 12,\n          \"decor\": [\n            {\n              \"x\": 10,\n              \"y\": 5,\n              \"w\": 3,\n              \"h\": 7,\n              \"icon\": \"🪴\"\n            }\n          ]\n        },\n        {\n          \"id\": \"mini\",\n          \"x\": 4,\n          \"y\": 13,\n          \"w\": 9,\n          \"h\": 6\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"atlas\",\n          \"title\": \"Атлас хмар\",\n          \"w\": 3,\n          \"h\": 10,\n          \"color\": \"#465e83\",\n          \"genre\": \"Велике видання\"\n        },\n        {\n          \"id\": \"rain\",\n          \"title\": \"Після дощу\",\n          \"w\": 3,\n          \"h\": 5,\n          \"color\": \"#547964\",\n          \"genre\": \"Мініатюра\"\n        },\n        {\n          \"id\": \"forest\",\n          \"title\": \"Історії лісу\",\n          \"w\": 4,\n          \"h\": 9,\n          \"color\": \"#a65548\",\n          \"genre\": \"Велике видання\"\n        },\n        {\n          \"id\": \"light\",\n          \"title\": \"Світлячки\",\n          \"w\": 2,\n          \"h\": 4,\n          \"color\": \"#926328\",\n          \"genre\": \"Мініатюра\"\n        },\n        {\n          \"id\": \"sea\",\n          \"title\": \"Глибоке море\",\n          \"w\": 6,\n          \"h\": 9,\n          \"color\": \"#715986\",\n          \"genre\": \"Велике видання\"\n        },\n        {\n          \"id\": \"wind\",\n          \"title\": \"Тихий вітер\",\n          \"w\": 4,\n          \"h\": 5,\n          \"color\": \"#465e83\",\n          \"genre\": \"Мініатюра\"\n        }\n      ],\n      \"dialogue\": [\n        {\n          \"speaker\": \"Кіт\",\n          \"text\": \"О, ти навіть залишила місце для вазона.\"\n        },\n        {\n          \"speaker\": \"Книголюбка\",\n          \"text\": \"Так. А на наступній полиці на нас чекає Пеннівайз.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"collection\",\n      \"title\": \"Колекція під наглядом Пеннівайза\",\n      \"hint\": \"Томи «Обсерваторії» постав зліва направо. Книжки жахів можна скласти стопкою.\",\n      \"cells\": [\n        {\n          \"id\": \"stars\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 12,\n          \"h\": 10\n        },\n        {\n          \"id\": \"crime\",\n          \"x\": 2,\n          \"y\": 11,\n          \"w\": 11,\n          \"h\": 9,\n          \"decor\": [\n            {\n              \"x\": 7,\n              \"y\": 4,\n              \"w\": 4,\n              \"h\": 5,\n              \"icon\": \"🤡\",\n              \"name\": \"Пеннівайз\",\n              \"bonusBook\": \"key\"\n            }\n          ]\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"v3\",\n          \"title\": \"Обсерваторія · 3\",\n          \"w\": 4,\n          \"h\": 9,\n          \"color\": \"#465e83\",\n          \"series\": \"Обсерваторія\",\n          \"volume\": 3\n        },\n        {\n          \"id\": \"key\",\n          \"title\": \"Воно\",\n          \"w\": 4,\n          \"h\": 7,\n          \"color\": \"#a65548\",\n          \"genre\": \"Жахи\"\n        },\n        {\n          \"id\": \"v1\",\n          \"title\": \"Обсерваторія · 1\",\n          \"w\": 3,\n          \"h\": 8,\n          \"color\": \"#465e83\",\n          \"series\": \"Обсерваторія\",\n          \"volume\": 1\n        },\n        {\n          \"id\": \"clock\",\n          \"title\": \"Годинник опівночі\",\n          \"w\": 5,\n          \"h\": 7,\n          \"color\": \"#715986\",\n          \"genre\": \"Жахи\"\n        },\n        {\n          \"id\": \"v2\",\n          \"title\": \"Обсерваторія · 2\",\n          \"w\": 5,\n          \"h\": 10,\n          \"color\": \"#465e83\",\n          \"series\": \"Обсерваторія\",\n          \"volume\": 2\n        }\n      ],\n      \"seriesOrder\": [\n        \"Обсерваторія\"\n      ]\n    },\n    {\n      \"id\": \"level-6\",\n      \"title\": \"Гості на полиці\",\n      \"hint\": \"Збери томи про ліс разом. Книжки про космос постав окремо.\",\n      \"cells\": [\n        {\n          \"id\": \"shelf-1\",\n          \"x\": 0,\n          \"y\": 0,\n          \"w\": 12,\n          \"h\": 10\n        },\n        {\n          \"id\": \"shelf-2\",\n          \"x\": 0,\n          \"y\": 11,\n          \"w\": 12,\n          \"h\": 10,\n          \"decor\": [\n            {\n              \"x\": 9,\n              \"y\": 7,\n              \"w\": 3,\n              \"h\": 3,\n              \"icon\": \"🪐\",\n              \"name\": \"Сатурн\",\n              \"bonusBook\": \"book-4\"\n            }\n          ]\n        }\n      ],\n      \"books\": [\n        {\n          \"id\": \"book-1\",\n          \"title\": \"Лісові історії · 1\",\n          \"w\": 4,\n          \"h\": 8,\n          \"color\": \"#547964\",\n          \"genre\": \"Фентезі\",\n          \"series\": \"Лісові історії\",\n          \"volume\": 1\n        },\n        {\n          \"id\": \"book-2\",\n          \"title\": \"Лісові історії · 2\",\n          \"w\": 4,\n          \"h\": 9,\n          \"color\": \"#547964\",\n          \"genre\": \"Фентезі\",\n          \"series\": \"Лісові історії\",\n          \"volume\": 2\n        },\n        {\n          \"id\": \"book-3\",\n          \"title\": \"Лісові історії · 3\",\n          \"w\": 4,\n          \"h\": 7,\n          \"color\": \"#547964\",\n          \"genre\": \"Фентезі\",\n          \"series\": \"Лісові історії\",\n          \"volume\": 3\n        },\n        {\n          \"id\": \"book-4\",\n          \"title\": \"Кільця Сатурна\",\n          \"w\": 4,\n          \"h\": 8,\n          \"color\": \"#465e83\",\n          \"genre\": \"Космос\"\n        },\n        {\n          \"id\": \"book-5\",\n          \"title\": \"Подорож до зірок\",\n          \"w\": 5,\n          \"h\": 7,\n          \"color\": \"#715986\",\n          \"genre\": \"Космос\"\n        }\n      ],\n      \"seriesOrder\": [\n        \"Лісові історії\"\n      ]\n    }\n  ]\n}\n\u003c/script>\n\u003cscript type=\"module\">\nconst integer = Number.isInteger;\nconst positive = n => integer(n) && n > 0;\nconst overlap = (a,b) => a.x \u003c b.x+b.w && b.x \u003c a.x+a.w &&\n  a.y \u003c b.y+b.h && b.y \u003c a.y+a.h;\nconst inside = (r,c) => r.x >= 0 && r.y >= 0 && r.x+r.w \u003c= c.w && r.y+r.h \u003c= c.h;\n\nfunction validate(data) {\n  const require = (ok, message) => { if (!ok) throw new Error(message); };\n  const unique = list => new Set(list.map(item => item.id)).size === list.length &&\n    list.every(item => typeof item.id === 'string' && item.id.trim());\n  const rect = r => integer(r.x) && r.x >= 0 && integer(r.y) && r.y >= 0 && positive(r.w) && positive(r.h);\n  require(Array.isArray(data.levels) && data.levels.length && unique(data.levels), 'Некоректний список рівнів');\n  for (const level of data.levels) {\n    const check = (ok, message) => require(ok, level.id + ' – ' + message);\n    check(level.title && level.hint, 'Назва або підказка');\n    check(Array.isArray(level.cells) && level.cells.length && unique(level.cells), 'Комірки');\n    check(Array.isArray(level.books) && level.books.length && unique(level.books), 'Книги');\n    for (const [i, cell] of level.cells.entries()) {\n      check(rect(cell) && !level.cells.slice(0,i).some(other => overlap(cell,other)), 'Геометрія комірок');\n      check(cell.decor === undefined || (Array.isArray(cell.decor) && cell.decor.every((item,j) =>\n        rect(item) && inside(item,cell) &&\n        (item.bonusBook === undefined || (typeof item.name === 'string' && item.name.trim() &&\n          level.books.some(book => book.id === item.bonusBook))) && !cell.decor.slice(0,j).some(other => overlap(item,other)))), 'Декор');\n    }\n    check(level.seriesOrder === undefined || (Array.isArray(level.seriesOrder) &&\n      new Set(level.seriesOrder).size === level.seriesOrder.length), 'Список серій');\n    for (const book of level.books) {\n      check(positive(book.w) && positive(book.h) && book.title && /^#[0-9a-f]{6}$/i.test(book.color), 'Розмір, назва або колір книги');\n      check(level.cells.some(cell => ((book.w \u003c= cell.w && book.h \u003c= cell.h) || (book.h \u003c= cell.w && book.w \u003c= cell.h))), 'Книга не вміщується на жодній полиці');\n    }\n    for (const series of level.seriesOrder ?? []) {\n      const volumes = level.books.filter(book => book.series === series).map(book => book.volume);\n      check(volumes.length && volumes.every(positive) && new Set(volumes).size === volumes.length, 'Номери томів');\n    }\n    check(level.dialogue === undefined || (Array.isArray(level.dialogue) &&\n      level.dialogue.every(line => typeof line.speaker === 'string' && typeof line.text === 'string')), 'Діалог');\n  }\n  return data.levels;\n}\n\nconst dimensions = (book,turned) => turned ? {w:book.h,h:book.w} : {w:book.w,h:book.h};\n\nfunction boardError(level,state) {\n  for (const cell of level.cells) {\n    const items = level.books.flatMap(book => {\n      const place = state[book.id];\n      return place.cell === cell.id ? [{...place,...dimensions(book,place.turned)}] : [];\n    });\n    for (const [i,item] of items.entries()) {\n      if (!inside(item,cell) || items.slice(0,i).some(other => overlap(item,other)) ||\n        cell.decor?.some(decor => overlap(item,decor))) return 'Тут замало місця.';\n      const bottom = item.y + item.h;\n      if (bottom === cell.h) continue;\n      for (let x = item.x; x \u003c item.x + item.w; x++) {\n        if (!items.some(other => other.y === bottom && x >= other.x && x \u003c other.x+other.w)) {\n          return 'Книгам потрібна опора по всій ширині.';\n        }\n      }\n    }\n  }\n  return '';\n}\n\nfunction snap(level,state,id,cell,x,y,turned,radius=3) {\n  const size = dimensions(level.books.find(book => book.id === id),turned);\n  let best = null;\n  let distance = radius ** 2;\n  for (let cy=0; cy\u003c=cell.h-size.h; cy++) {\n    for (let cx=0; cx\u003c=cell.w-size.w; cx++) {\n      const delta = (cx-x)**2+(cy-y)**2;\n      if (delta > distance || (best && delta === distance)) continue;\n      const place = {cell:cell.id,x:cx,y:cy,turned};\n      if (!boardError(level,{...state,[id]:place})) {\n        best = place;\n        distance = delta;\n      }\n    }\n  }\n  return best;\n}\n\nfunction rateArrangement(level,state) {\n  let mixed = 0;\n  let split = 0;\n  let unordered = 0;\n  const bonuses = [];\n  const genres = new Map();\n  for (const cell of level.cells) {\n    const books = level.books.filter(book => state[book.id].cell === cell.id);\n    const counts = new Map();\n    for (const book of books) {\n      if (!book.genre) continue;\n      counts.set(book.genre,(counts.get(book.genre) ?? 0)+1);\n    }\n    if (counts.size > 1) mixed++;\n    for (const genre of counts.keys()) {\n      genres.set(genre,(genres.get(genre) ?? 0)+1);\n    }\n    for (const item of cell.decor ?? []) {\n      const book = books.find(book => book.id === item.bonusBook);\n      if (!book) continue;\n      const placed = state[book.id];\n      const {w,h} = dimensions(book,placed.turned);\n      const beside = placed.x+w === item.x || item.x+item.w === placed.x;\n      if (beside && placed.y \u003c item.y+item.h && item.y \u003c placed.y+h) {\n        bonuses.push({book:book.title,decor:item.name});\n      }\n    }\n  }\n  for (const shelves of genres.values()) if (shelves > 1) split++;\n  for (const series of level.seriesOrder ?? []) {\n    const books = level.books.filter(book => book.series === series).sort((a,b) => a.volume-b.volume);\n    const first = state[books[0].id];\n    const bottom = first.y + dimensions(books[0],first.turned).h;\n    if (books.some((book,i) => {\n      const place = state[book.id];\n      return place.cell !== first.cell || place.turned || place.y + book.h !== bottom ||\n        (i > 0 && place.x \u003c state[books[i-1].id].x + books[i-1].w);\n    })) unordered++;\n  }\n  return {stars:Math.max(1,3-mixed-split-unordered),mixed,split,unordered,bonuses};\n}\n\n\nconst byId = id => document.getElementById(id);\nconst [game,cabinet,tray,status,rotate,undo,restart,next,selector] =\n  ['game','cabinet','tray','status','rotate','undo','restart','next','levels'].map(byId);\nconst shelfArea = byId('shelf-area');\nconst previousPage = byId('prev-page');\nconst nextPage = byId('next-page');\nlet unit = 1, page = 0, pages = [];\nconst testMode = document.body.hasAttribute('data-level-test');\nconst key = 'one-more-book-v1';\nlet progress = {};\nif (!testMode) {\n  try { progress = JSON.parse(localStorage.getItem(key)) ?? {}; } catch {}\n}\nif (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};\n\nlet levels, index, level, state, selected, history, finished, drag;\nconst emptyState = () => Object.fromEntries(level.books.map(book => [book.id,{turned:false}]));\n// Earlier records still unlock levels.\nconst bestStars = record => record?.scoring === 'grouping' &&\n  [1,2,3].includes(record.stars) ? record.stars : 0;\nconst unlocked = i => i === 0 || Boolean(progress[levels[i-1].id]);\n\nfunction renderMenu() {\n  selector.replaceChildren(...levels.map((item,i) => {\n    const option = new Option('Рівень ' + (i+1),i,i===index,i===index);\n    option.disabled = !unlocked(i);\n    return option;\n  }));\n  const best = bestStars(progress[level.id]);\n  byId('best').textContent = best ? '★'.repeat(best) : '';\n}\n\nfunction open(i) {\n  index = i;\n  level = levels[i];\n  state = emptyState();\n  selected = null;\n  page = 0;\n  history = [];\n  finished = false;\n  status.textContent = '';\n  status.classList.remove('error');\n  next.hidden = true;\n  byId('title').textContent = level.title;\n  byId('hint').textContent = level.hint;\n  renderMenu();\n  render();\n}\n\nconst box = (element,r,w,h) => {\n  element.style.left = 100*r.x/w + '%';\n  element.style.top = 100*r.y/h + '%';\n  element.style.width = 100*r.w/w + '%';\n  element.style.height = 100*r.h/h + '%';\n};\n\nfunction piece(book,place,onShelf) {\n  const button = document.createElement('button');\n  button.type = 'button';\n  button.className = 'book' + (onShelf ? ' shelved' : ' loose') + (place.turned ? ' turned' : '');\n  button.dataset.book = book.id;\n  button.style.setProperty('--book',book.color);\n  button.setAttribute('aria-pressed',String(book.id === selected));\n  button.setAttribute('aria-label',[book.title,book.genre,place.turned ? 'горизонтально' : 'вертикально'].filter(Boolean).join(', '));\n  button.title = book.title;\n  const label = document.createElement('span');\n  label.textContent = book.title;\n  button.append(label);\n  if (!onShelf && book.genre) {\n    const genre = document.createElement('small');\n    genre.textContent = book.genre;\n    button.append(genre);\n  }\n  return button;\n}\n\nfunction render() {\n  const width = Math.max(...level.cells.map(c => c.x+c.w));\n  const height = Math.max(...level.cells.map(c => c.y+c.h));\n  const largest = Math.max(...level.books.flatMap(book => [book.w,book.h]));\n  unit = Math.max(1,Math.min((shelfArea.clientWidth-16)/width,(shelfArea.clientHeight-20)/height,\n    (tray.clientWidth-12)/largest,(tray.clientHeight-12)/largest));\n  cabinet.style.width = width*unit+16+'px';\n  cabinet.style.height = height*unit+16+'px';\n  cabinet.replaceChildren();\n  for (const cell of level.cells) {\n    const shelf = document.createElement('div');\n    shelf.className = 'shelf';\n    shelf.dataset.cell = cell.id;\n    box(shelf,cell,width,height);\n    for (const item of cell.decor ?? []) {\n      const decor = document.createElement('div');\n      decor.className = 'decor';\n      decor.textContent = item.icon ?? '◆';\n      if (item.name) decor.setAttribute('aria-label',item.name);\n      box(decor,item,cell.w,cell.h);\n      shelf.append(decor);\n    }\n    for (const book of level.books.filter(book => state[book.id].cell === cell.id)) {\n      const place = state[book.id];\n      const button = piece(book,place,true);\n      box(button,{...place,...dimensions(book,place.turned)},cell.w,cell.h);\n      shelf.append(button);\n    }\n    cabinet.append(shelf);\n  }\n  renderBag();\n  rotate.disabled = finished || !selected;\n  undo.disabled = finished || !history.length;\n}\n\nfunction renderBag() {\n  tray.replaceChildren();\n  const pending = level.books.filter(book => !state[book.id].cell);\n  pages = [[]];\n  let used = 0;\n  for (const book of pending) {\n    const width = dimensions(book,state[book.id].turned).w*unit;\n    if (used && used+6+width > tray.clientWidth-11.99) {\n      pages.push([]);\n      used = 0;\n    }\n    pages.at(-1).push(book);\n    used += (used ? 6 : 0)+width;\n  }\n  page = Math.min(page,pages.length-1);\n  for (const book of pages[page]) {\n    const place = state[book.id];\n    const button = piece(book,place,false);\n    sizeBook(button,book,place.turned);\n    tray.append(button);\n  }\n  byId('paging').hidden = pages.length === 1;\n  previousPage.disabled = page === 0;\n  nextPage.disabled = page === pages.length-1;\n  byId('count').textContent = level.books.length-pending.length+' / '+level.books.length+\n    (pages.length > 1 ? ' · '+(page+1)+'/'+pages.length : '');\n}\n\nfunction sizeBook(element,book,turned) {\n  const size = dimensions(book,turned);\n  element.style.width = size.w*unit+'px';\n  element.style.height = size.h*unit+'px';\n  return size;\n}\n\npreviousPage.addEventListener('click',() => { page--; renderBag(); });\nnextPage.addEventListener('click',() => { page++; renderBag(); });\nnew ResizeObserver(() => { if (level && !drag) render(); }).observe(shelfArea);\n\nfunction feedback(message,error=false) {\n  status.textContent = message;\n  status.classList.toggle('error',error);\n}\n\nfunction commit(id,place) {\n  const previous = state[id];\n  if (previous.cell === place.cell && previous.x === place.x && previous.y === place.y &&\n      previous.turned === place.turned) return feedback('');\n  const candidate = {...state,[id]:place};\n  const error = boardError(level,candidate);\n  if (error) return feedback(error,true);\n  history.push(state);\n  state = candidate;\n  selected = id;\n  if (level.books.every(book => state[book.id].cell)) finish();\n  else feedback('');\n  render();\n}\n\nfunction finish() {\n  finished = true;\n  const {stars,mixed,split,unordered,bonuses} = rateArrangement(level,state);\n  if (stars > bestStars(progress[level.id])) {\n    progress[level.id] = {stars,scoring:'grouping'};\n    if (!testMode) {\n      try { localStorage.setItem(key,JSON.stringify(progress)); } catch {}\n    }\n  }\n  const details = [];\n  if (mixed) details.push('Жанри змішані');\n  if (split) details.push('Книжки одного жанру на різних полицях');\n  if (unordered) details.push('Серій поза порядком: ' + unordered);\n  for (const {book,decor} of bonuses) details.push('Бонус: «' + book + '» поруч із фігуркою «' + decor + '»');\n  feedback(['Рівень пройдено! ' + '★'.repeat(stars) + '☆'.repeat(3-stars),...details].join(' · '));\n  next.hidden = index === levels.length-1;\n  renderMenu();\n}\n\nfunction selectBook(id) {\n  selected = id;\n  const book = level.books.find(item => item.id === id);\n  feedback([book.title,book.genre].filter(Boolean).join(' · '));\n  game.querySelectorAll('[data-book]').forEach(button =>\n    button.setAttribute('aria-pressed',String(button.dataset.book === id)));\n  rotate.disabled = false;\n}\n\nfunction targetAt(id,element,clientX,clientY,anchor={x:.5,y:.5},turned=state[id].turned) {\n  const shelf = element?.closest('[data-cell]');\n  if (!shelf) return null;\n  const cell = level.cells.find(c => c.id === shelf.dataset.cell);\n  const rect = shelf.getBoundingClientRect();\n  const size = dimensions(level.books.find(book => book.id === id),turned);\n  const x = (clientX-rect.left)/rect.width*cell.w-size.w*anchor.x;\n  const y = (clientY-rect.top)/rect.height*cell.h-size.h*anchor.y;\n  const place = snap(level,state,id,cell,x,y,turned);\n  return {shelf,cell,place};\n}\n\nfunction placeAt(id,element,x,y,anchor,turned=state[id].turned) {\n  const target = targetAt(id,element,x,y,anchor,turned);\n  if (target?.place) commit(id,target.place);\n  else if (element?.closest('#tray') || (!state[id].cell && turned !== state[id].turned)) {\n    commit(id,{turned});\n    if (target) feedback('Поруч немає місця з повною опорою.',true);\n  } else if (target) feedback('Поруч немає місця з повною опорою.',true);\n}\n\nconst pointAt = event => ({x:event.clientX,y:event.clientY});\nconst angle = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);\n\nfunction preview() {\n  cabinet.querySelector('.ghost')?.remove();\n  const {id,point,anchor,turned} = drag;\n  const book = level.books.find(item => item.id === id);\n  if (!drag.floating) {\n    drag.floating = piece(book,{turned},false);\n    drag.floating.classList.add('carried');\n    drag.floating.tabIndex = -1;\n    drag.floating.setAttribute('aria-hidden','true');\n    game.append(drag.floating);\n    drag.source.classList.add('in-hand');\n  }\n  const floating = drag.floating;\n  floating.classList.toggle('turned',turned);\n  const size = sizeBook(floating,book,turned);\n  floating.style.left = point.x-size.w*unit*anchor.x+'px';\n  floating.style.top = point.y-size.h*unit*anchor.y+'px';\n  const under = document.elementFromPoint(point.x,point.y);\n  const target = targetAt(id,under,point.x,point.y,anchor,turned);\n  if (!target?.place) return;\n  const ghost = document.createElement('div');\n  ghost.className = 'ghost';\n  box(ghost,{...target.place,...size},target.cell.w,target.cell.h);\n  target.shelf.append(ghost);\n}\n\nlet ignoreClick = false;\ngame.addEventListener('pointerdown',event => {\n  if (finished) return;\n  const point = pointAt(event);\n  if (drag) {\n    if (!drag.touch || event.pointerType !== 'touch' || drag.second || event.pointerId === drag.pointer) return;\n    drag.second = {...point,id:event.pointerId};\n    drag.angle = angle(drag.point,drag.second);\n    drag.moved = true;\n    game.setPointerCapture(event.pointerId);\n    preview();\n    return;\n  }\n  const button = event.target.closest('[data-book]');\n  if (!button || event.button !== 0) return;\n  const rect = button.getBoundingClientRect();\n  const anchor = {x:(point.x-rect.left)/rect.width,y:(point.y-rect.top)/rect.height};\n  const id = button.dataset.book;\n  drag = {id,source:button,pointer:event.pointerId,point,origin:point,anchor,\n    turned:state[id].turned,touch:event.pointerType === 'touch',moved:false};\n  button.setPointerCapture(event.pointerId);\n});\n\ngame.addEventListener('pointermove',event => {\n  if (!drag) return;\n  const point = pointAt(event);\n  if (drag.pointer === event.pointerId) drag.point = point;\n  else if (drag.second?.id === event.pointerId) Object.assign(drag.second,point);\n  else return;\n  if (!drag.moved && Math.hypot(point.x-drag.origin.x,point.y-drag.origin.y) \u003c 6) return;\n  drag.moved = true;\n  if (drag.second && Math.hypot(drag.second.x-drag.point.x,drag.second.y-drag.point.y) >= 18) {\n    const current = angle(drag.point,drag.second);\n    const diff = current-drag.angle;\n    const delta = Math.atan2(Math.sin(diff),Math.cos(diff));\n    if (Math.abs(delta) >= Math.PI*55/180) {\n      drag.turned = !drag.turned;\n      drag.angle += Math.sign(delta)*Math.PI/2;\n      const {x,y} = drag.anchor;\n      drag.anchor = delta > 0 ? {x:1-y,y:x} : {x:y,y:1-x};\n    }\n  }\n  preview();\n});\n\nfunction endDrag(event) {\n  if (!drag) return;\n  if (drag.second?.id === event.pointerId) {\n    drag.second = null;\n    return;\n  }\n  if (drag.pointer !== event.pointerId) return;\n  const action = drag;\n  drag = null;\n  action.floating?.remove();\n  action.source.classList.remove('in-hand');\n  cabinet.querySelector('.ghost')?.remove();\n  if (event.type === 'pointercancel' || !action.moved) return;\n  ignoreClick = true;\n  setTimeout(() => { ignoreClick = false; },0);\n  selectBook(action.id);\n  placeAt(action.id,document.elementFromPoint(event.clientX,event.clientY),event.clientX,event.clientY,\n    action.anchor,action.turned);\n}\ngame.addEventListener('pointerup',endDrag);\ngame.addEventListener('pointercancel',endDrag);\ngame.addEventListener('click',event => {\n  if (finished || ignoreClick) return;\n  const book = event.target.closest('[data-book]');\n  if (book) {\n    selectBook(book.dataset.book);\n  } else if (selected && (event.target.closest('[data-cell]') || event.target.closest('#tray'))) {\n    placeAt(selected,event.target,event.clientX,event.clientY);\n  }\n});\nrotate.addEventListener('click',() => {\n  if (!selected || finished) return;\n  const previous = state[selected];\n  const turned = !previous.turned;\n  if (!previous.cell) return commit(selected,{turned});\n  const cell = level.cells.find(item => item.id === previous.cell);\n  const book = level.books.find(item => item.id === selected);\n  const oldSize = dimensions(book,previous.turned);\n  const newSize = dimensions(book,turned);\n  const place = snap(level,state,selected,cell,previous.x+(oldSize.w-newSize.w)/2,\n    previous.y+oldSize.h-newSize.h,turned);\n  if (place) commit(selected,place);\n  else feedback('Для повороту тут бракує місця або опори.',true);\n});\nundo.addEventListener('click',() => {\n  if (!history.length || finished) return;\n  state = history.pop();\n  feedback('');\n  render();\n});\nrestart.addEventListener('click',() => open(index));\nconst dialogue = byId('dialogue');\nnext.addEventListener('click',() => {\n  if (!level.dialogue?.length) return open(index+1);\n  const lines = level.dialogue.map(line => {\n    const paragraph = document.createElement('p');\n    const speaker = document.createElement('strong');\n    speaker.textContent = line.speaker;\n    paragraph.append(speaker,' – '+line.text);\n    return paragraph;\n  });\n  byId('dialogue-lines').replaceChildren(...lines);\n  dialogue.showModal();\n});\nbyId('dialogue-next').addEventListener('click',() => {\n  dialogue.close();\n  open(index+1);\n});\nselector.addEventListener('change',() => open(Number(selector.value)));\n\ntry {\n  const embedded = byId('level-data');\n  const data = embedded ? JSON.parse(embedded.textContent) : await fetch('./levels.json').then(response => {\n    if (!response.ok) throw new Error('Не вдалося завантажити рівні.');\n    return response.json();\n  });\n  levels = validate(data);\n  let first = 0;\n  while (first \u003c levels.length-1 && progress[levels[first].id]) first++;\n  open(first);\n} catch (error) {\n  byId('title').textContent = 'Гра не завантажилася';\n  feedback(error.message,true);\n  restart.disabled = true;\n}\n\n\u003c/script>\n\u003c/body>\n\u003c/html>"</script>
+<script type="module">
+const integer = Number.isInteger;
+const positive = n => integer(n) && n > 0;
+const overlap = (a,b) => a.x < b.x+b.w && b.x < a.x+a.w &&
+  a.y < b.y+b.h && b.y < a.y+a.h;
+const inside = (r,c) => r.x >= 0 && r.y >= 0 && r.x+r.w <= c.w && r.y+r.h <= c.h;
+
+function validate(data) {
+  const require = (ok, message) => { if (!ok) throw new Error(message); };
+  const unique = list => new Set(list.map(item => item.id)).size === list.length &&
+    list.every(item => typeof item.id === 'string' && item.id.trim());
+  const rect = r => integer(r.x) && r.x >= 0 && integer(r.y) && r.y >= 0 && positive(r.w) && positive(r.h);
+  require(Array.isArray(data.levels) && data.levels.length && unique(data.levels), 'Некоректний список рівнів');
+  for (const level of data.levels) {
+    const check = (ok, message) => require(ok, level.id + ' – ' + message);
+    check(level.title && level.hint, 'Назва або підказка');
+    check(Array.isArray(level.cells) && level.cells.length && unique(level.cells), 'Комірки');
+    check(Array.isArray(level.books) && level.books.length && unique(level.books), 'Книги');
+    for (const [i, cell] of level.cells.entries()) {
+      check(rect(cell) && !level.cells.slice(0,i).some(other => overlap(cell,other)), 'Геометрія комірок');
+      check(cell.decor === undefined || (Array.isArray(cell.decor) && cell.decor.every((item,j) =>
+        rect(item) && inside(item,cell) &&
+        (item.bonusBook === undefined || (typeof item.name === 'string' && item.name.trim() &&
+          level.books.some(book => book.id === item.bonusBook))) && !cell.decor.slice(0,j).some(other => overlap(item,other)))), 'Декор');
+    }
+    check(level.seriesOrder === undefined || (Array.isArray(level.seriesOrder) &&
+      new Set(level.seriesOrder).size === level.seriesOrder.length), 'Список серій');
+    for (const book of level.books) {
+      check(positive(book.w) && positive(book.h) && book.title && /^#[0-9a-f]{6}$/i.test(book.color), 'Розмір, назва або колір книги');
+      check(level.cells.some(cell => ((book.w <= cell.w && book.h <= cell.h) || (book.h <= cell.w && book.w <= cell.h))), 'Книга не вміщується на жодній полиці');
+    }
+    for (const series of level.seriesOrder ?? []) {
+      const volumes = level.books.filter(book => book.series === series).map(book => book.volume);
+      check(volumes.length && volumes.every(positive) && new Set(volumes).size === volumes.length, 'Номери томів');
+    }
+    check(level.dialogue === undefined || (Array.isArray(level.dialogue) &&
+      level.dialogue.every(line => typeof line.speaker === 'string' && typeof line.text === 'string')), 'Діалог');
+  }
+  return data.levels;
+}
+
+const dimensions = (book,turned) => turned ? {w:book.h,h:book.w} : {w:book.w,h:book.h};
+
+function boardError(level,state) {
+  for (const cell of level.cells) {
+    const items = level.books.flatMap(book => {
+      const place = state[book.id];
+      return place.cell === cell.id ? [{...place,...dimensions(book,place.turned)}] : [];
+    });
+    for (const [i,item] of items.entries()) {
+      if (!inside(item,cell) || items.slice(0,i).some(other => overlap(item,other)) ||
+        cell.decor?.some(decor => overlap(item,decor))) return 'Тут замало місця.';
+      const bottom = item.y + item.h;
+      if (bottom === cell.h) continue;
+      for (let x = item.x; x < item.x + item.w; x++) {
+        if (!items.some(other => other.y === bottom && x >= other.x && x < other.x+other.w)) {
+          return 'Книгам потрібна опора по всій ширині.';
+        }
+      }
+    }
+  }
+  return '';
+}
+
+function snap(level,state,id,cell,x,y,turned,radius=3) {
+  const size = dimensions(level.books.find(book => book.id === id),turned);
+  let best = null;
+  let distance = radius ** 2;
+  for (let cy=0; cy<=cell.h-size.h; cy++) {
+    for (let cx=0; cx<=cell.w-size.w; cx++) {
+      const delta = (cx-x)**2+(cy-y)**2;
+      if (delta > distance || (best && delta === distance)) continue;
+      const place = {cell:cell.id,x:cx,y:cy,turned};
+      if (!boardError(level,{...state,[id]:place})) {
+        best = place;
+        distance = delta;
+      }
+    }
+  }
+  return best;
+}
+
+function rateArrangement(level,state) {
+  let mixed = 0;
+  let split = 0;
+  let unordered = 0;
+  const bonuses = [];
+  const genres = new Map();
+  for (const cell of level.cells) {
+    const books = level.books.filter(book => state[book.id].cell === cell.id);
+    const counts = new Map();
+    for (const book of books) {
+      if (!book.genre) continue;
+      counts.set(book.genre,(counts.get(book.genre) ?? 0)+1);
+    }
+    if (counts.size > 1) mixed++;
+    for (const genre of counts.keys()) {
+      genres.set(genre,(genres.get(genre) ?? 0)+1);
+    }
+    for (const item of cell.decor ?? []) {
+      const book = books.find(book => book.id === item.bonusBook);
+      if (!book) continue;
+      const placed = state[book.id];
+      const {w,h} = dimensions(book,placed.turned);
+      const beside = placed.x+w === item.x || item.x+item.w === placed.x;
+      if (beside && placed.y < item.y+item.h && item.y < placed.y+h) {
+        bonuses.push({book:book.title,decor:item.name});
+      }
+    }
+  }
+  for (const shelves of genres.values()) if (shelves > 1) split++;
+  for (const series of level.seriesOrder ?? []) {
+    const books = level.books.filter(book => book.series === series).sort((a,b) => a.volume-b.volume);
+    const first = state[books[0].id];
+    const bottom = first.y + dimensions(books[0],first.turned).h;
+    if (books.some((book,i) => {
+      const place = state[book.id];
+      return place.cell !== first.cell || place.turned || place.y + book.h !== bottom ||
+        (i > 0 && place.x < state[books[i-1].id].x + books[i-1].w);
+    })) unordered++;
+  }
+  return {stars:Math.max(1,3-mixed-split-unordered),mixed,split,unordered,bonuses};
+}
+
+
+const get = id => document.getElementById(id);
+const embedded = id => JSON.parse(get(id).textContent);
+let pack = embedded('editor-levels');
+const gameTemplate = embedded('editor-game');
+let index = 0;
+let selected = null;
+let drawerScale = 15;
+
+const grid = get('grid');
+const picker = get('levels');
+const level = () => pack.levels[index];
+const make = (tag,text) => {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+const button = (caption,action) => {
+  const el = make('button',caption);
+  el.type = 'button';
+  el.addEventListener('click',action);
+  return el;
+};
+const newId = (items,prefix) => {
+  let suffix = items.length+1;
+  while (items.some(item => item.id === prefix+suffix)) suffix++;
+  return prefix+suffix;
+};
+const coordinateFields = [['x','X'],['y','Y'],['w','Ширина'],['h','Висота']];
+const boxFields = obj => coordinateFields.map(([key,label]) => field(obj,key,label,'number',key === 'w' || key === 'h' ? 1 : 0));
+
+function setStatus(message,error=false) {
+  get('status').textContent = message;
+  get('status').classList.toggle('error',error);
+}
+
+function field(obj,key,label,type='text',minimum=0) {
+  const node = make('label',label);
+  const input = make('input');
+  input.type = type;
+  input.value = obj[key] ?? '';
+  if (type === 'number') {
+    input.min = minimum;
+    input.step = 1;
+  }
+  input.addEventListener('input',() => {
+    if (input.value === '') delete obj[key];
+    else obj[key] = type === 'number' ? input.valueAsNumber : input.value;
+    if (key === 'title' && obj === level()) renderPicker();
+    renderGrid();
+  });
+  node.append(input);
+  return node;
+}
+
+function fields(...nodes) {
+  const el = make('div');
+  el.className = 'fields';
+  el.append(...nodes);
+  return el;
+}
+
+function renderPicker() {
+  picker.replaceChildren(...pack.levels.map((item,i) => new Option((i+1)+' · '+(item.title || 'Без назви'),i,i===index,i===index)));
+}
+
+function renderGrid() {
+  const cells = level().cells;
+  const extents = key => Math.max(0,...cells.map(c => Math.min(200,(c[key] || 0)+(c[key==='x'?'w':'h'] || 0))));
+  const width = Math.max(16,extents('x')+2);
+  const height = Math.max(10,extents('y')+2);
+  drawerScale = Math.max(8,Math.min(19,Math.floor((get('grid-wrap').clientWidth-20)/width)));
+  grid.style.width = width*drawerScale+'px';
+  grid.style.height = height*drawerScale+'px';
+  grid.style.backgroundSize = drawerScale+'px '+drawerScale+'px';
+  grid.replaceChildren();
+  const draw = (obj,x,y,label,decor=false) => {
+    const el = make('div',label);
+    el.className = 'grid-object'+(decor?' decor':'')+(selected?.obj===obj?' active':'');
+    for (const [key,n] of Object.entries({left:x,top:y,width:obj.w,height:obj.h})) {
+      el.style[key] = (n || 0)*drawerScale+'px';
+    }
+    grid.append(el);
+  };
+  for (const [i,cell] of cells.entries()) {
+    draw(cell,cell.x,cell.y,'Полиця '+(i+1));
+    for (const item of cell.decor ?? []) {
+      draw(item,cell.x+item.x,cell.y+item.y,item.icon || '◆',true);
+    }
+  }
+}
+
+function card(title,list,obj,parent=null,editablePosition=false) {
+  const el = make('div');
+  el.className = 'card';
+  el.dataset.active = String(selected?.obj === obj);
+  const head = make('div');
+  head.className = 'card-head';
+  const name = editablePosition ? button(title,() => { selected={obj,parent}; render(); }) : make('strong',title);
+  if (editablePosition) name.setAttribute('aria-pressed',el.dataset.active);
+  const remove = button('Видалити',() => {
+    list.splice(list.indexOf(obj),1);
+    if (selected?.obj === obj || selected?.parent === obj) selected = null;
+    if (list === level().books) {
+      for (const cell of level().cells) {
+        for (const item of cell.decor ?? []) if (item.bonusBook === obj.id) delete item.bonusBook;
+      }
+      if (!list.some(book => book.series === obj.series)) {
+        level().seriesOrder = (level().seriesOrder ?? []).filter(series => series !== obj.series);
+      }
+    }
+    render();
+  });
+  remove.setAttribute('aria-label','Видалити '+title);
+  head.append(name,remove);
+  el.append(head);
+  return el;
+}
+
+function bonusField(item) {
+  const label = make('label','Книжка для бонусу');
+  const select = make('select');
+  select.className = 'bonus-select';
+  select.append(new Option('Без бонусу',''));
+  for (const book of level().books) select.append(new Option(book.title || book.id,book.id));
+  select.value = item.bonusBook ?? '';
+  select.addEventListener('change',() => {
+    if (select.value) item.bonusBook = select.value;
+    else delete item.bonusBook;
+  });
+  label.append(select);
+  return label;
+}
+
+function render() {
+  renderPicker();
+  const current = level();
+  const seriesField = field({series:(current.seriesOrder ?? []).join(', ')},'series','Серії з перевіркою порядку (через кому)');
+  seriesField.className = 'full';
+  seriesField.querySelector('input').addEventListener('input',event => {
+    current.seriesOrder = [...new Set(event.target.value.split(',').map(s => s.trim()).filter(Boolean))];
+  });
+  const hint = field(current,'hint','Підказка для гравця');
+  hint.className = 'full';
+  get('meta').replaceChildren(field(current,'title','Назва'),hint,seriesField);
+
+  const shelves = current.cells.map((cell,i) => {
+    const panel = card('Полиця '+(i+1),current.cells,cell,null,true);
+    const coords = fields(...boxFields(cell));
+    coords.classList.add('geometry');
+    panel.append(coords);
+    for (const [j,item] of (cell.decor ?? []).entries()) {
+      const decor = card('Декор '+(j+1),cell.decor,item,cell,true);
+      const location = fields(...boxFields(item));
+      location.classList.add('geometry');
+      decor.append(location,fields(field(item,'icon','Символ'),field(item,'name','Назва'),bonusField(item)));
+      panel.append(decor);
+    }
+    panel.append(button('+ Декор',() => {
+      const h = Math.min(2,cell.h || 1);
+      const item = {x:0,y:Math.max(0,(cell.h || 1)-h),w:Math.min(2,cell.w || 1),h,icon:'🪴'};
+      (cell.decor ??= []).push(item);
+      selected = {obj:item,parent:cell};
+      render();
+    }));
+    return panel;
+  });
+  get('shelves').replaceChildren(...shelves);
+
+  const books = current.books.map((book,i) => {
+    const panel = card(book.title || 'Книжка '+(i+1),current.books,book);
+    const name = field(book,'title','Назва');
+    name.className = 'full';
+    name.querySelector('input').addEventListener('input',() => {
+      const title = book.title || 'Книжка '+(i+1);
+      panel.querySelector('strong').textContent = title;
+      for (const select of document.querySelectorAll('.bonus-select')) {
+        const option = [...select.options].find(item => item.value === book.id);
+        if (option) option.textContent = book.title || book.id;
+      }
+    });
+    panel.append(fields(name,field(book,'w','Ширина','number',1),field(book,'h','Висота','number',1),
+      field(book,'color','Колір','color'),field(book,'genre','Жанр'),field(book,'series','Серія'),
+      field(book,'volume','Том','number',1)));
+    return panel;
+  });
+  get('books').replaceChildren(...books);
+  renderGrid();
+}
+
+grid.addEventListener('click',event => {
+  if (!selected) return;
+  const bounds = grid.getBoundingClientRect();
+  const x = Math.floor((event.clientX-bounds.left)/drawerScale)-(selected.parent?.x ?? 0);
+  const y = Math.floor((event.clientY-bounds.top)/drawerScale)-(selected.parent?.y ?? 0);
+  if (x < 0 || y < 0) return setStatus('Вибери клітинку в межах полиці.',true);
+  Object.assign(selected.obj,{x,y});
+  render();
+});
+new ResizeObserver(renderGrid).observe(get('grid-wrap'));
+
+picker.addEventListener('change',() => { index=Number(picker.value); selected=null; setStatus(''); render(); });
+get('new').addEventListener('click',() => {
+  const id = newId(pack.levels,'level-');
+  pack.levels.push({id,title:'Новий рівень',hint:'Розмісти всі книжки.',cells:[{id:'shelf-1',x:0,y:0,w:12,h:10}],
+    books:[{id:'book-1',title:'Книжка',w:3,h:7,color:'#547964'}]});
+  index=pack.levels.length-1; selected=null; setStatus('Новий рівень додано.'); render();
+});
+get('duplicate').addEventListener('click',() => {
+  const copy = structuredClone(level());
+  copy.id = newId(pack.levels,'level-');
+  copy.title += ' (копія)';
+  pack.levels.push(copy);
+  index=pack.levels.length-1; selected=null; setStatus('Копію рівня додано.'); render();
+});
+get('add-shelf').addEventListener('click',() => {
+  const cells = level().cells;
+  const item = {id:newId(cells,'shelf-'),x:0,y:Math.max(0,...cells.map(cell=>cell.y+cell.h+1 || 0)),w:12,h:10};
+  cells.push(item); selected={obj:item,parent:null}; render();
+});
+get('add-book').addEventListener('click',() => {
+  const books = level().books;
+  books.push({id:newId(books,'book-'),title:'Нова книжка',w:3,h:7,color:'#465e83'});
+  render();
+});
+
+function run(action) {
+  try { action(); }
+  catch (error) { setStatus(error.message,true); }
+}
+
+get('import').addEventListener('click',() => get('file').click());
+get('file').addEventListener('change',async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const incoming = JSON.parse(await file.text());
+    validate(incoming);
+    pack = incoming;
+    index=0; selected=null; setStatus('Рівні імпортовано. Експорт збереже поточний набір.'); render();
+  } catch (error) { setStatus('Імпорт не виконано. '+error.message,true); }
+});
+
+get('export').addEventListener('click',() => run(() => {
+  validate(pack);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)+'\n'],{type:'application/json'}));
+  const link = make('a');
+  link.href=url; link.download='levels.json'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  setStatus('Файл levels.json підготовлено.');
+}));
+
+function testDocument(template,current) {
+  const data = JSON.stringify({levels:[current]}).replaceAll('<','\\u003c');
+  return template.replace('<body>','<body data-level-test>')
+    .replace(/(<script type="application\/json" id="level-data">)[\s\S]*?(<\/script>)/,(_,open,close)=>open+data+close);
+}
+
+const preview = get('preview');
+const frame = get('test-frame');
+get('test').addEventListener('click',() => run(() => {
+  validate({levels:[level()]});
+  frame.srcdoc = testDocument(gameTemplate,level());
+  preview.showModal();
+  setStatus('');
+}));
+get('close-preview').addEventListener('click',() => preview.close());
+preview.addEventListener('close',() => { frame.srcdoc = ''; });
+
+render();
+
+</script>
+</body>
+</html>

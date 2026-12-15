@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8efe1">
+<title>Ще одну книжечку!</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="game">
+  <header class="masthead">
+    <div class="brand-icon" aria-hidden="true">📚</div>
+    <div><h1>Ще одну книжечку!</h1></div>
+  </header>
+  <section class="level" aria-labelledby="title">
+    <div class="level-row"><select id="levels" aria-label="Вибір рівня"></select><span id="best"></span></div>
+    <h2 id="title">Завантаження…</h2>
+    <p id="hint"></p>
+  </section>
+  <div id="shelf-area"><div id="cabinet" aria-label="Книжкова шафа"></div></div>
+  <div class="feedback"><p id="status" role="status"></p><button id="next" hidden>Далі →</button></div>
+  <section class="workbench" aria-labelledby="tray-title">
+    <div class="tray-heading"><h2 id="tray-title">Сумка</h2><span id="count"></span><nav id="paging" aria-label="Сторінки сумки" hidden><button id="prev-page" aria-label="Назад">‹</button><button id="next-page" aria-label="Уперед">›</button></nav></div>
+    <div id="tray"></div>
+    <div class="actions">
+      <button id="rotate" disabled>↻ Повернути</button>
+      <button id="undo" disabled>↶ Скасувати</button>
+      <button id="restart">⟲ Заново</button>
+    </div>
+    <p class="tip">Утримуй книгу й поверни її двома пальцями.</p>
+  </section>
+  <dialog id="dialogue" aria-label="Розмова між рівнями">
+    <div id="dialogue-lines"></div>
+    <button id="dialogue-next">До наступного рівня →</button>
+  </dialog>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор рівнів · Ще одну книжечку!</title>
+<link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+<header>
+  <div><p class="brand">Ще одну книжечку!</p><h1>Редактор рівнів</h1></div>
+  <div class="actions">
+    <button id="import">Імпорт JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="export">Експорт JSON</button>
+    <button id="test" class="primary">▶ Тестувати</button>
+  </div>
+</header>
+<div class="levelbar">
+  <label>Рівень <select id="levels"></select></label>
+  <button id="new">+ Новий</button>
+  <button id="duplicate">Дублювати</button>
+</div>
+<p id="status" role="status"></p>
+<main>
+  <section aria-labelledby="shelves-title">
+    <h2 id="shelves-title">Шафа</h2>
+    <p id="help">Вибери полицю або декор у списку. Клік на сітці переміщує вибраний об’єкт.</p>
+    <div id="grid-wrap"><div id="grid" aria-label="Сітка шафи"></div></div>
+    <div id="shelves"></div>
+    <button id="add-shelf">+ Полиця</button>
+  </section>
+  <div class="settings">
+    <section aria-labelledby="meta-title">
+      <h2 id="meta-title">Налаштування рівня</h2>
+      <div id="meta" class="fields"></div>
+    </section>
+    <section aria-labelledby="books-title">
+      <h2 id="books-title">Книжки</h2>
+      <div id="books"></div>
+      <button id="add-book">+ Книжка</button>
+    </section>
+  </div>
+</main>
+<dialog id="preview">
+  <div class="preview-bar"><strong>Тест рівня</strong><button id="close-preview">Повернутися до редактора</button></div>
+  <iframe id="test-frame" title="Тестове проходження рівня" sandbox="allow-scripts"></iframe>
+</dialog>
+<!-- EDITOR_DATA -->
+<script type="module" src="./editor.mjs"></script>
+</body>
+</html>
