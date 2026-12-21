@@ -1,26 +1,54 @@
-import {validate, dimensions, boardError, snap, rateArrangement} from './engine.mjs';
+import {FIELD, layout, displaySizes, validate, dimensions, snap, rateArrangement, restorePlan} from './engine.mjs';
+import {progressKey,roundKey,newRound,moveBook,undoMove,restoreRound,readProgress,mergeProgress,bestResult,progressSummary,bonusTargets} from './session.mjs';
 
 const byId = id => document.getElementById(id);
 const [game,cabinet,tray,status,rotate,undo,restart,next,selector] =
   ['game','cabinet','tray','status','rotate','undo','restart','next','levels'].map(byId);
-const shelfArea = byId('shelf-area');
+status.dataset.tip = game.querySelector('.tip').textContent;
 const previousPage = byId('prev-page');
 const nextPage = byId('next-page');
-let unit = 1, page = 0, pages = [];
+let unit = 1, trayUnit = 1, page = 0, pages = [];
 const testMode = document.body.hasAttribute('data-level-test');
-const key = 'one-more-book-v1';
-let progress = {};
-if (!testMode) {
-  try { progress = JSON.parse(localStorage.getItem(key)) ?? {}; } catch {}
+const workspace = testMode && document.body.dataset.arrange;
+const notifyEditor = (action,details={}) => parent.postMessage({workspace,action,...details},'*');
+if (workspace) {
+  status.dataset.tip = 'Перетягни книгу або вибери її й торкнися полиці.';
+  undo.textContent = '↓ У сумку';
+  restart.textContent = 'Усі в сумку';
+  document.addEventListener('keydown',event => {
+    if (!(event.ctrlKey || event.metaKey) || !['KeyZ','KeyY'].includes(event.code)) return;
+    event.preventDefault();
+    notifyEditor(event.shiftKey || event.code==='KeyY' ? 'redo' : 'undo');
+  });
 }
-if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
-
+const home = byId('home'), result = byId('result'), map = byId('map');
 let levels, index, level, state, selected, history, finished, drag;
-const emptyState = () => Object.fromEntries(level.books.map(book => [book.id,{turned:false}]));
-// Earlier records still unlock levels.
-const bestStars = record => record?.scoring === 'grouping' &&
-  [1,2,3].includes(record.stars) ? record.stars : 0;
+let progress = Object.create(null);
+const round = () => ({state,history,finished});
 const unlocked = i => i === 0 || Boolean(progress[levels[i-1].id]);
+const starText = n => '★'.repeat(n)+'☆'.repeat(3-n);
+
+function storageWarning() {
+  byId('storage-warning').textContent = 'Збереження недоступне. Прогрес залишиться в цій вкладці.';
+  byId('storage-warning').hidden = false;
+}
+
+function readSaved(key) {
+  if (testMode) return null;
+  let raw;
+  try { raw = localStorage.getItem(key); } catch { storageWarning(); }
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+function saveRound() {
+  if (testMode) return;
+  try {
+    if (finished || !history.length) {
+      if (readSaved(roundKey)?.id === level.id) localStorage.removeItem(roundKey);
+    }
+    else localStorage.setItem(roundKey,JSON.stringify({id:level.id,state,history}));
+  } catch { storageWarning(); }
+}
 
 function renderMenu() {
   selector.replaceChildren(...levels.map((item,i) => {
@@ -28,25 +56,88 @@ function renderMenu() {
     option.disabled = !unlocked(i);
     return option;
   }));
-  const best = bestStars(progress[level.id]);
+  const best = progress[level.id]?.stars;
   byId('best').textContent = best ? '★'.repeat(best) : '';
+  const {completed,stars,bonuses,total} = progressSummary(levels,progress);
+  byId('progress').textContent = 'Пройдено '+completed+'/'+levels.length+'　★ '+stars+'/'+(levels.length*3)+
+    (total ? '　◆ '+bonuses+'/'+total : '');
+  byId('start').textContent = history.length || completed ? 'Продовжити · '+(index+1) : 'Грати';
 }
 
-function open(i) {
+function showMap() {
+  byId('level-list').replaceChildren(...levels.map((item,i) => {
+    const card = document.createElement('button');
+    const number = document.createElement('b'), score = document.createElement('small');
+    const record = progress[item.id];
+    const count = bonusTargets(item).length;
+    card.className = 'level-card';
+    card.disabled = !unlocked(i);
+    number.textContent = i+1;
+    score.textContent = card.disabled ? '🔒' : starText(record?.stars ?? 0);
+    card.append(number,score);
+    if (index === i) card.setAttribute('aria-current','true');
+    if (count && record?.bonuses === count) card.classList.add('bonus');
+    card.title = (i+1)+' · '+item.title+(count ? ' · Бонуси '+(record?.bonuses ?? 0)+'/'+count : '');
+    card.setAttribute('aria-label',card.title+(card.disabled ? ' · Закрито' : ' · Зірок '+(record?.stars ?? 0)));
+    card.onclick = () => {
+      map.close();
+      home.close();
+      result.close();
+      if (i !== index || finished) open(i);
+    };
+    return card;
+  }));
+  map.showModal();
+  map.querySelector('[aria-current]')?.focus({preventScroll:false});
+}
+
+byId('start').onclick = () => home.close();
+byId('choose-level').onclick = byId('result-map').onclick = showMap;
+byId('help').onclick = () => byId('rules').showModal();
+byId('home-button').onclick = () => {
+  renderMenu();
+  home.showModal();
+};
+byId('retry').onclick = () => open(index);
+byId('home-button').hidden = byId('result-map').hidden = testMode;
+result.addEventListener('cancel',event => {
+  event.preventDefault();
+  if (testMode) open(index);
+  else showMap();
+});
+
+function open(i,saved=null) {
+  if (!unlocked(i)) return;
+  cancelDrag();
+  result.close();
+  if (level && level !== levels[i] && !saved && !testMode) {
+    const previous = readSaved(roundKey);
+    if (previous?.id === levels[i].id) saved = restoreRound(levels[i],previous);
+  }
   index = i;
   level = levels[i];
-  state = emptyState();
+  ({state,history,finished} = saved ?? newRound(level));
   selected = null;
   page = 0;
-  history = [];
-  finished = false;
-  status.textContent = '';
-  status.classList.remove('error');
-  next.hidden = true;
+  feedback('');
+  if (!saved) saveRound();
   byId('title').textContent = level.title;
   byId('hint').textContent = level.hint;
   renderMenu();
+  if (workspace) {
+    const plan = restorePlan(level);
+    state = plan.state;
+    if (plan.skipped.length) feedback('Позиції без місця чи опори показано в сумці. Макет збережено.',true);
+    else showRating();
+  }
   render();
+}
+
+function showRating() {
+  if (!level.books.every(b => state[b.id].cell)) return;
+  if (document.body.hasAttribute('data-incomplete')) return feedback('Усі книги на місці. Для оцінки виправ помилки рівня.');
+  const {stars,bonuses} = rateArrangement(level,state);
+  feedback('Усі книги на місці · '+'★'.repeat(stars)+'☆'.repeat(3-stars)+' · Бонусів – '+bonuses.length);
 }
 
 const box = (element,r,w,h) => {
@@ -63,8 +154,10 @@ function piece(book,place,onShelf) {
   button.dataset.book = book.id;
   button.style.setProperty('--book',book.color);
   button.setAttribute('aria-pressed',String(book.id === selected));
-  button.setAttribute('aria-label',[book.title,book.genre,place.turned ? 'горизонтально' : 'вертикально'].filter(Boolean).join(', '));
-  button.title = book.title;
+  button.setAttribute('aria-label',[bookInfo(book),place.turned ? 'горизонтально' : 'вертикально'].filter(Boolean).join(', '));
+  button.title = bookInfo(book);
+  button.dataset.genre = book.genre ?? '';
+  if (book.volume) button.dataset.volume = book.volume;
   const label = document.createElement('span');
   label.textContent = book.title;
   button.append(label);
@@ -77,23 +170,56 @@ function piece(book,place,onShelf) {
 }
 
 function render() {
-  const width = Math.max(...level.cells.map(c => c.x+c.w));
-  const height = Math.max(...level.cells.map(c => c.y+c.h));
-  const largest = Math.max(...level.books.flatMap(book => [book.w,book.h]));
-  unit = Math.max(1,Math.min((shelfArea.clientWidth-16)/width,(shelfArea.clientHeight-20)/height,
-    (tray.clientWidth-12)/largest,(tray.clientHeight-12)/largest));
-  cabinet.style.width = width*unit+16+'px';
-  cabinet.style.height = height*unit+16+'px';
+  const screen = layout(byId('viewport').clientWidth,byId('viewport').clientHeight);
+  if (workspace) {
+    screen.wide = false;
+    screen.shortWide = false;
+    screen.w = byId('viewport').clientWidth;
+    screen.h = byId('viewport').clientHeight;
+    screen.header = screen.info = 0;
+    screen.gap = 5;
+    screen.feedback = 34;
+    screen.bag = Math.max(185,Math.round(screen.h*.41));
+    screen.shelfW = Math.floor(screen.w*.92);
+    screen.shelfH = screen.h-screen.bag-screen.feedback-30;
+  }
+  // In the editor the bag heading is 30 px instead of 44 px.
+  const {w:width,h:height,unit:step,trayUnit:bagStep} = displaySizes(level,
+    workspace ? {...screen,bag:screen.bag+14} : screen);
+  unit = step;
+  trayUnit = bagStep;
+  for (const [key,value] of Object.entries(screen)) if (typeof value === 'number') game.style.setProperty('--'+key,value+'px');
+  game.classList.toggle('wide',Boolean(screen.wide));
+  game.classList.toggle('short-wide',Boolean(screen.shortWide));
+  cabinet.style.setProperty('--step',unit+'px');
+  cabinet.style.borderWidth = FIELD.frame+'px';
+  cabinet.style.width = width*unit+2*FIELD.frame+'px';
+  cabinet.style.height = height*unit+2*FIELD.frame+'px';
   cabinet.replaceChildren();
   for (const cell of level.cells) {
     const shelf = document.createElement('div');
     shelf.className = 'shelf';
     shelf.dataset.cell = cell.id;
     box(shelf,cell,width,height);
+    if (cell.parts) {
+      shelf.classList.add('compound');
+      for (const rect of cell.parts) {
+        const part = document.createElement('div');
+        part.className = 'shelf segment';
+        box(part,rect,cell.w,cell.h);
+        shelf.append(part);
+      }
+    }
     for (const item of cell.decor ?? []) {
       const decor = document.createElement('div');
       decor.className = 'decor';
       decor.textContent = item.icon ?? '◆';
+      decor.dataset.icon = item.icon ?? '';
+      if (item.bonusBook) {
+        decor.classList.add('target');
+        decor.dataset.for = item.bonusBook;
+        decor.classList.toggle('lit',item.bonusBook === selected);
+      }
       if (item.name) decor.setAttribute('aria-label',item.name);
       box(decor,item,cell.w,cell.h);
       shelf.append(decor);
@@ -107,8 +233,9 @@ function render() {
     cabinet.append(shelf);
   }
   renderBag();
+  highlightTargets(selected);
   rotate.disabled = finished || !selected;
-  undo.disabled = finished || !history.length;
+  undo.disabled = workspace ? !state[selected]?.cell : finished || !history.length;
 }
 
 function renderBag() {
@@ -117,7 +244,7 @@ function renderBag() {
   pages = [[]];
   let used = 0;
   for (const book of pending) {
-    const width = dimensions(book,state[book.id].turned).w*unit;
+    const width = Math.max(FIELD.small,dimensions(book,state[book.id].turned).w*trayUnit);
     if (used && used+6+width > tray.clientWidth-11.99) {
       pages.push([]);
       used = 0;
@@ -126,11 +253,19 @@ function renderBag() {
     used += (used ? 6 : 0)+width;
   }
   page = Math.min(page,pages.length-1);
+  if (selected && !state[selected]?.cell) {
+    const activePage = pages.findIndex(items => items.some(b => b.id === selected));
+    if (activePage >= 0) page = activePage;
+  }
   for (const book of pages[page]) {
     const place = state[book.id];
     const button = piece(book,place,false);
-    sizeBook(button,book,place.turned);
-    tray.append(button);
+    const size = sizeBook(button,book,place.turned,trayUnit);
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.style.width = Math.max(FIELD.small,size.w*trayUnit)+'px';
+    slot.append(button);
+    tray.append(slot);
   }
   byId('paging').hidden = pages.length === 1;
   previousPage.disabled = page === 0;
@@ -139,16 +274,32 @@ function renderBag() {
     (pages.length > 1 ? ' · '+(page+1)+'/'+pages.length : '');
 }
 
-function sizeBook(element,book,turned) {
+function sizeBook(element,book,turned,step=unit) {
   const size = dimensions(book,turned);
-  element.style.width = size.w*unit+'px';
-  element.style.height = size.h*unit+'px';
+  element.style.width = size.w*step+'px';
+  element.style.height = size.h*step+'px';
   return size;
 }
 
-previousPage.addEventListener('click',() => { page--; renderBag(); });
-nextPage.addEventListener('click',() => { page++; renderBag(); });
-new ResizeObserver(() => { if (level && !drag) render(); }).observe(shelfArea);
+function turnPage(delta) {
+  if (drag) return;
+  if (selected && !state[selected].cell) {
+    selected = null;
+    highlightTargets(null);
+    rotate.disabled = true;
+    feedback('');
+  }
+  page += delta;
+  renderBag();
+  highlightTargets(selected);
+}
+previousPage.addEventListener('click',() => turnPage(-1));
+nextPage.addEventListener('click',() => turnPage(1));
+new ResizeObserver(() => {
+  if (!level) return;
+  cancelDrag();
+  render();
+}).observe(byId('viewport'));
 
 function feedback(message,error=false) {
   status.textContent = message;
@@ -156,46 +307,84 @@ function feedback(message,error=false) {
 }
 
 function commit(id,place) {
-  const previous = state[id];
-  if (previous.cell === place.cell && previous.x === place.x && previous.y === place.y &&
-      previous.turned === place.turned) return feedback('');
-  const candidate = {...state,[id]:place};
-  const error = boardError(level,candidate);
-  if (error) return feedback(error,true);
-  history.push(state);
-  state = candidate;
+  const action = moveBook(level,round(),id,place,Boolean(workspace));
+  if (action.error) return feedback(action.error,true);
+  if (state === action.round.state) return feedback('');
+  ({state,history,finished} = action.round);
   selected = id;
-  if (level.books.every(book => state[book.id].cell)) finish();
-  else feedback('');
+  feedback('');
+  if (workspace) {
+    notifyEditor('move',{id,place});
+    showRating();
+  } else {
+    if (action.rating) finish(action.rating);
+    saveRound();
+  }
+  if (!finished && !place.cell) feedback(bookInfo(level.books.find(b => b.id === id)));
   render();
+  if (place.cell && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cabinet.querySelector('[aria-pressed=true]')?.animate([
+      {transform:'translateY(-4px)'},{transform:'translateY(1px)'},{transform:'translateY(0)'}
+    ],{duration:180,easing:'ease-out'});
+  }
 }
 
-function finish() {
-  finished = true;
-  const {stars,mixed,split,unordered,bonuses} = rateArrangement(level,state);
-  if (stars > bestStars(progress[level.id])) {
-    progress[level.id] = {stars,scoring:'grouping'};
-    if (!testMode) {
-      try { localStorage.setItem(key,JSON.stringify(progress)); } catch {}
-    }
+function finish(rating) {
+  const {stars,mixed,split,unordered,bonuses} = rating;
+  progress[level.id] = bestResult(progress[level.id],rating);
+  if (!testMode) {
+    mergeProgress(progress,readProgress(levels,readSaved(progressKey)));
+    try { localStorage.setItem(progressKey,JSON.stringify(progress)); } catch { storageWarning(); }
   }
-  const details = [];
-  if (mixed) details.push('Жанри змішані');
-  if (split) details.push('Книжки одного жанру на різних полицях');
-  if (unordered) details.push('Серій поза порядком: ' + unordered);
-  for (const {book,decor} of bonuses) details.push('Бонус: «' + book + '» поруч із фігуркою «' + decor + '»');
-  feedback(['Рівень пройдено! ' + '★'.repeat(stars) + '☆'.repeat(3-stars),...details].join(' · '));
-  next.hidden = index === levels.length-1;
   renderMenu();
+  const last = index === levels.length-1;
+  byId('result-title').textContent = last && !testMode ? 'Бібліотеку зібрано!' : 'Рівень пройдено!';
+  byId('result-stars').textContent = starText(stars);
+  const details = [];
+  if (stars === 3) details.push('Кожна книжка на своєму місці!');
+  if (mixed) details.push('Полиць зі змішаними жанрами — '+mixed+'. Розділи жанри.');
+  if (split) details.push('Жанрів на різних полицях — '+split+'. Збери кожен на одній.');
+  if (unordered) details.push('Серій із порушенням порядку — '+unordered+'. Постав томи вертикально в ряд за номерами зліва направо.');
+  for (const {book,decor} of bonuses) details.push('◆ Бонус за сусідство «'+book+'» і «'+decor+'».');
+  if (bonuses.length < bonusTargets(level).length)
+    details.push('Спробуй розмістити тематичну книжку збоку від декору.');
+  if (last && !testMode) details.push(byId('progress').textContent);
+  if (!byId('storage-warning').hidden) details.push(byId('storage-warning').textContent);
+  byId('details').replaceChildren(...details.map(text => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    return p;
+  }));
+  next.hidden = last && testMode && !level.dialogue?.length;
+  next.textContent = !last ? 'Далі →' : level.dialogue?.length ? 'Розмова' : 'До меню';
+  result.showModal();
+}
+
+function bookInfo(book,turned=state[book.id].turned) {
+  const targets = bonusTargets(level).filter(d => d.bonusBook === book.id);
+  const {w,h} = dimensions(book,turned);
+  return [book.title,w+' × '+h,book.genre,book.series && book.volume && !book.title.endsWith(' · '+book.volume)
+    ? book.series+' · том '+book.volume : null,...targets.map(d => '◆ поруч із «'+d.name+'»')].filter(Boolean).join(' · ');
+}
+
+function highlightTargets(id) {
+  const genre = level.books.find(b => b.id === id)?.genre;
+  cabinet.classList.toggle('aiming',Boolean(id));
+  game.querySelectorAll('[data-book]').forEach(el =>
+    el.classList.toggle('related',Boolean(genre) && el.dataset.genre === genre && el.dataset.book !== id));
+  cabinet.querySelectorAll('.target').forEach(el => el.classList.toggle('lit',el.dataset.for === id));
 }
 
 function selectBook(id) {
   selected = id;
+  if (workspace) notifyEditor('select',{id});
   const book = level.books.find(item => item.id === id);
-  feedback([book.title,book.genre].filter(Boolean).join(' · '));
+  feedback(bookInfo(book));
+  highlightTargets(id);
   game.querySelectorAll('[data-book]').forEach(button =>
     button.setAttribute('aria-pressed',String(button.dataset.book === id)));
   rotate.disabled = false;
+  if (workspace) undo.disabled = !state[id].cell;
 }
 
 function targetAt(id,element,clientX,clientY,anchor={x:.5,y:.5},turned=state[id].turned) {
@@ -215,18 +404,22 @@ function placeAt(id,element,x,y,anchor,turned=state[id].turned) {
   if (target?.place) commit(id,target.place);
   else if (element?.closest('#tray') || (!state[id].cell && turned !== state[id].turned)) {
     commit(id,{turned});
-    if (target) feedback('Поруч немає місця з повною опорою.',true);
-  } else if (target) feedback('Поруч немає місця з повною опорою.',true);
+    if (target) feedback('Бракує місця або опори під половиною книги.',true);
+  } else if (target) feedback('Бракує місця або опори під половиною книги.',true);
 }
 
 const pointAt = event => ({x:event.clientX,y:event.clientY});
 const angle = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);
 
+let pendingFrame;
 function preview() {
-  cabinet.querySelector('.ghost')?.remove();
+  pendingFrame = null;
+  if (!drag) return;
   const {id,point,anchor,turned} = drag;
   const book = level.books.find(item => item.id === id);
   if (!drag.floating) {
+    drag.previousFeedback = [status.textContent,status.classList.contains('error')];
+    highlightTargets(id);
     drag.floating = piece(book,{turned},false);
     drag.floating.classList.add('carried');
     drag.floating.tabIndex = -1;
@@ -235,21 +428,26 @@ function preview() {
     drag.source.classList.add('in-hand');
   }
   const floating = drag.floating;
+  if (drag.shownTurn !== turned) {
+    feedback(bookInfo(book,turned));
+    drag.shownTurn = turned;
+  }
   floating.classList.toggle('turned',turned);
   const size = sizeBook(floating,book,turned);
   floating.style.left = point.x-size.w*unit*anchor.x+'px';
   floating.style.top = point.y-size.h*unit*anchor.y+'px';
   const under = document.elementFromPoint(point.x,point.y);
   const target = targetAt(id,under,point.x,point.y,anchor,turned);
-  if (!target?.place) return;
-  const ghost = document.createElement('div');
+  if (!target?.place) return drag.ghost?.remove();
+  const ghost = drag.ghost ??= document.createElement('div');
   ghost.className = 'ghost';
   box(ghost,{...target.place,...size},target.cell.w,target.cell.h);
-  target.shelf.append(ghost);
+  if (ghost.parentNode !== target.shelf) target.shelf.append(ghost);
 }
 
-let ignoreClick = false;
+let ignoreClick = false, shelfTap = null;
 game.addEventListener('pointerdown',event => {
+  shelfTap = null;
   if (finished) return;
   const point = pointAt(event);
   if (drag) {
@@ -258,13 +456,23 @@ game.addEventListener('pointerdown',event => {
     drag.angle = angle(drag.point,drag.second);
     drag.moved = true;
     game.setPointerCapture(event.pointerId);
-    preview();
+    pendingFrame ??= requestAnimationFrame(preview);
     return;
+  }
+  // На вузькій вільній смузі Chrome може змістити click до сусідньої книги.
+  // Для розміщення беремо фактичну точку дотику до полиці.
+  if (selected && event.pointerType === 'touch') {
+    const under = document.elementFromPoint(point.x,point.y);
+    if (under?.closest('[data-cell]') && !under.closest('[data-book]')) {
+      shelfTap = {under,point};
+      return;
+    }
   }
   const button = event.target.closest('[data-book]');
   if (!button || event.button !== 0) return;
   const rect = button.getBoundingClientRect();
-  const anchor = {x:(point.x-rect.left)/rect.width,y:(point.y-rect.top)/rect.height};
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const anchor = {x:clamp((point.x-rect.left)/rect.width),y:clamp((point.y-rect.top)/rect.height)};
   const id = button.dataset.book;
   drag = {id,source:button,pointer:event.pointerId,point,origin:point,anchor,
     turned:state[id].turned,touch:event.pointerType === 'touch',moved:false};
@@ -290,9 +498,28 @@ game.addEventListener('pointermove',event => {
       drag.anchor = delta > 0 ? {x:1-y,y:x} : {x:y,y:1-x};
     }
   }
-  preview();
+  pendingFrame ??= requestAnimationFrame(preview);
 });
 
+function cancelDrag() {
+  shelfTap = null;
+  if (!drag) return;
+  cancelAnimationFrame(pendingFrame);
+  pendingFrame = null;
+  drag.floating?.remove();
+  drag.ghost?.remove();
+  if (drag.previousFeedback) {
+    feedback(...drag.previousFeedback);
+    highlightTargets(selected);
+  }
+  drag.source.classList.remove('in-hand');
+  drag = null;
+}
+window.addEventListener('blur',cancelDrag);
+document.addEventListener('visibilitychange',cancelDrag);
+game.addEventListener('lostpointercapture',event => {
+  if (event.pointerId === drag?.pointer || event.pointerId === drag?.second?.id) cancelDrag();
+});
 function endDrag(event) {
   if (!drag) return;
   if (drag.second?.id === event.pointerId) {
@@ -301,11 +528,8 @@ function endDrag(event) {
   }
   if (drag.pointer !== event.pointerId) return;
   const action = drag;
-  drag = null;
-  action.floating?.remove();
-  action.source.classList.remove('in-hand');
-  cabinet.querySelector('.ghost')?.remove();
-  if (event.type === 'pointercancel' || !action.moved) return;
+  cancelDrag();
+  if (!action.moved) return;
   ignoreClick = true;
   setTimeout(() => { ignoreClick = false; },0);
   selectBook(action.id);
@@ -313,9 +537,13 @@ function endDrag(event) {
     action.anchor,action.turned);
 }
 game.addEventListener('pointerup',endDrag);
-game.addEventListener('pointercancel',endDrag);
+game.addEventListener('pointercancel',cancelDrag);
 game.addEventListener('click',event => {
+  const tap = shelfTap;
+  shelfTap = null;
   if (finished || ignoreClick) return;
+  if (tap && selected && event.detail && cabinet.contains(tap.under))
+    return placeAt(selected,tap.under,tap.point.x,tap.point.y);
   const book = event.target.closest('[data-book]');
   if (book) {
     selectBook(book.dataset.book);
@@ -338,14 +566,31 @@ rotate.addEventListener('click',() => {
   else feedback('Для повороту тут бракує місця або опори.',true);
 });
 undo.addEventListener('click',() => {
+  if (workspace) return commit(selected,{turned:state[selected].turned});
   if (!history.length || finished) return;
-  state = history.pop();
+  ({state,history,finished} = undoMove(round()));
+  selected = null;
+  saveRound();
   feedback('');
   render();
 });
-restart.addEventListener('click',() => open(index));
+restart.addEventListener('click',() => {
+  if (!workspace) return open(index);
+  state = newRound(level).state;
+  selected = null;
+  page = 0;
+  notifyEditor('clear');
+  feedback('');
+  render();
+});
 const dialogue = byId('dialogue');
 next.addEventListener('click',() => {
+  if (index === levels.length-1 && !level.dialogue?.length) {
+    open(index);
+    byId('start').textContent = 'Зіграти ще раз';
+    home.showModal();
+    return;
+  }
   if (!level.dialogue?.length) return open(index+1);
   const lines = level.dialogue.map(line => {
     const paragraph = document.createElement('p');
@@ -355,11 +600,12 @@ next.addEventListener('click',() => {
     return paragraph;
   });
   byId('dialogue-lines').replaceChildren(...lines);
+  byId('dialogue-next').textContent = index < levels.length-1 ? 'До наступного рівня →' : 'До результату';
   dialogue.showModal();
 });
 byId('dialogue-next').addEventListener('click',() => {
   dialogue.close();
-  open(index+1);
+  if (index < levels.length-1) open(index+1);
 });
 selector.addEventListener('change',() => open(Number(selector.value)));
 
@@ -369,10 +615,16 @@ try {
     if (!response.ok) throw new Error('Не вдалося завантажити рівні.');
     return response.json();
   });
-  levels = validate(data);
+  levels = validate(data,Boolean(workspace));
+  progress = readProgress(levels,readSaved(progressKey));
+  const saved = readSaved(roundKey);
+  const savedIndex = levels.findIndex(l => l.id === saved?.id);
+  const restored = savedIndex >= 0 && unlocked(savedIndex) && restoreRound(levels[savedIndex],saved);
   let first = 0;
   while (first < levels.length-1 && progress[levels[first].id]) first++;
-  open(first);
+  if (restored) open(savedIndex,restored);
+  else open(first);
+  if (!testMode) home.showModal();
 } catch (error) {
   byId('title').textContent = 'Гра не завантажилася';
   feedback(error.message,true);

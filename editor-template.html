@@ -3,47 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241936">
+<link rel="icon" href="./assets/favicon.png" type="image/png" sizes="48x48">
 <title>Редактор рівнів · Ще одну книжечку!</title>
 <link rel="stylesheet" href="./editor.css">
 </head>
 <body>
 <header>
-  <div><p class="brand">Ще одну книжечку!</p><h1>Редактор рівнів</h1></div>
+  <div><p class="brand">Ще одну книжечку! · 1.0</p><h1>Редактор рівнів</h1></div>
   <div class="actions">
-    <button id="import">Імпорт JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
-    <button id="export">Експорт JSON</button>
+    <button id="campaign">Вбудована кампанія</button>
+    <button id="import">Імпорт levels.json</button><input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="export">Експорт levels.json</button>
     <button id="test" class="primary">▶ Тестувати</button>
   </div>
 </header>
+<div class="levelbar drafts">
+  <strong>Чернетка</strong>
+  <button id="load-draft">Відкрити файл</button><input id="draft-file" type="file" accept=".json,application/json" hidden>
+  <button id="save-draft">Зберегти у файл</button>
+  <span id="autosave" role="status"></span>
+</div>
 <div class="levelbar">
-  <label>Рівень <select id="levels"></select></label>
+  <div class="navigator">
+    <button id="previous-level" aria-label="Попередній рівень">←</button>
+    <select id="levels" aria-label="Рівень"></select>
+    <button id="next-level" aria-label="Наступний рівень">→</button>
+    <span id="position"></span>
+  </div>
   <button id="new">+ Новий</button>
   <button id="duplicate">Дублювати</button>
+  <button id="earlier" aria-label="Рівень раніше">↑</button>
+  <button id="later" aria-label="Рівень пізніше">↓</button>
+  <button id="delete-level">Видалити рівень</button>
 </div>
 <p id="status" role="status"></p>
+<p id="order-warning" hidden>Зміна порядку або складу рівнів може змінити доступ за старим прогресом. Рівень відкривається після проходження попереднього.</p>
+<details id="checks"><summary></summary><ul></ul></details>
 <main>
-  <section aria-labelledby="shelves-title">
-    <h2 id="shelves-title">Шафа</h2>
-    <p id="help">Вибери полицю або декор у списку. Клік на сітці переміщує вибраний об’єкт.</p>
+  <section class="board" aria-label="Робоче поле">
+    <div class="mode-bar">
+      <button id="arrange" aria-pressed="true">Розставити книги</button>
+      <button id="design" aria-pressed="false">Сітка шафи</button>
+      <button id="undo" aria-label="Скасувати правку" title="Скасувати (Ctrl+Z)">↶</button>
+      <button id="redo" aria-label="Повторити правку" title="Повторити (Ctrl+Y)">↷</button>
+    </div>
+    <div id="arrangement">
+      <iframe id="workspace" title="Розстановка книг у редакторі" sandbox="allow-scripts"></iframe>
+      <div id="unavailable" hidden></div>
+      <div id="evaluation" hidden>
+        <div id="rating" role="status"></div>
+        <button id="solution">Зберегти контрольні ходи</button>
+      </div>
+      <p class="note">Розкладка зберігається в чернетці. Тест і гра починаються з повною сумкою.</p>
+    </div>
+    <div id="design-panel" hidden>
+    <h2 id="board-title">Поле шафи · <span id="bounds"></span></h2>
+    <p id="help">Вибери об’єкт у списку. Рухай стрілками або вкажи на сітці його верхній лівий кут.</p>
     <div id="grid-wrap"><div id="grid" aria-label="Сітка шафи"></div></div>
-    <div id="shelves"></div>
-    <button id="add-shelf">+ Полиця</button>
+    <label class="toggle"><input type="checkbox" id="show-books"> Показати напівпрозорі книги</label>
+    <p id="shape"></p>
+    <p id="touch-note"></p>
+    <p class="note">Координати книг потрібні лише для макета. У грі всі книги стартують у сумці.</p>
+    </div>
   </section>
   <div class="settings">
+    <nav aria-label="Властивості рівня">
+      <a href="#books-title">Книжки</a>
+      <a href="#shelves-title">Полиці й декор</a>
+      <a href="#meta-title">Підказка й серії</a>
+      <a href="#lines-title">Діалог</a>
+    </nav>
     <section aria-labelledby="meta-title">
       <h2 id="meta-title">Налаштування рівня</h2>
       <div id="meta" class="fields"></div>
+      <h2 id="lines-title">Діалог після проходження</h2>
+      <div id="lines"></div>
+      <button id="add-line">+ Репліка</button>
+    </section>
+    <section aria-labelledby="shelves-title">
+      <h2 id="shelves-title">Полиці й декор</h2>
+      <div id="shelves"></div>
+      <button id="add-shelf">+ Полиця</button>
     </section>
     <section aria-labelledby="books-title">
       <h2 id="books-title">Книжки</h2>
-      <div id="books"></div>
       <button id="add-book">+ Книжка</button>
+      <div id="books"></div>
     </section>
   </div>
 </main>
+<dialog id="replace">
+  <h2>Замінити поточний набір?</h2>
+  <p>Є правки без файлової копії. Імпорт замінить і локальну чернетку. Збережи копію та перевір завантаження перед заміною.</p>
+  <form method="dialog" class="levelbar">
+    <button value="cancel" autofocus>Скасувати імпорт</button>
+    <button type="button" id="backup" class="primary">Зберегти чернетку</button>
+    <button value="replace">Замінити набір</button>
+  </form>
+</dialog>
 <dialog id="preview">
-  <div class="preview-bar"><strong>Тест рівня</strong><button id="close-preview">Повернутися до редактора</button></div>
-  <iframe id="test-frame" title="Тестове проходження рівня" sandbox="allow-scripts"></iframe>
+  <div class="preview-bar"><label>Екран <select id="phone"></select></label><button id="close-preview">Повернутися до редактора</button></div>
+  <div id="device"><iframe id="test-frame" title="Тестове проходження рівня" sandbox="allow-scripts"></iframe></div>
 </dialog>
 <!-- EDITOR_DATA -->
 <script type="module" src="./editor.mjs"></script>

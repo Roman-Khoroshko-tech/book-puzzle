@@ -3,38 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8efe1">
-<title>Ще одну книжечку!</title>
+<meta name="theme-color" content="#100d21">
+<meta name="application-name" content="Ще одну книжечку! 1.0">
+<meta name="description" content="Допоможи Русьці розставити книжки на полицях. 50 затишних головоломок про жанри, серії та маленькі знахідки.">
+<meta name="apple-mobile-web-app-title" content="Ще одну книжечку!">
+<title>Ще одну книжечку! • Головоломка з Руською</title>
+<link rel="icon" href="./assets/favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="./assets/icon-180.png" sizes="180x180">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<dialog id="home" aria-labelledby="logo">
+  <header>
+    <h1 id="logo">Ще одну <span>книжечку!</span></h1>
+    <p id="progress"></p>
+  </header>
+  <div class="reader">
+    <svg id="ruska" role="img" aria-labelledby="ruska-title" viewBox="0 0 420 324" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <title id="ruska-title">Руська левітує й телекінезом утримує чотири книжки навколо себе</title>
+      <defs>
+        <radialGradient id="aura">
+          <stop stop-color="#fff6c9" stop-opacity=".8"/>
+          <stop offset=".38" stop-color="#ffbc91" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#ea8bfd" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="jumper" x2=".2" y2="1">
+          <stop stop-color="#cd8ae2"/>
+          <stop offset="1" stop-color="#804598"/>
+        </linearGradient>
+        <path id="glint" d="M0 -10 Q1 -1 7 0 Q1 1 0 10 Q-1 1 -7 0 Q-1 -1 0 -10Z"/>
+        <g id="novel" fill="none" stroke="#321e3e" stroke-width="1.7">
+          <path d="M-15 18 H10 L17 11 V-18 H-13 Q-18 -18 -18 -12Z" fill="currentColor"/>
+          <path d="M-14 -17 H16 L12 -12 H-17 Q-18 -15 -14 -17Z" fill="#ffe2bc"/>
+          <path d="M-17 -12 V17 Q-16 20 -12 20 H12 V-12Z" fill="currentColor"/>
+          <path d="M-17 -12 H-11 V19 H-14 Q-17 19 -17 17Z" fill="#220732" opacity=".32" stroke="none"/>
+          <path d="M-16 -7 H-12 M-16 14 H-12 M-8 -8 H9 V16 H-8Z" stroke="#ffe4a1" stroke-width="1.2"/>
+          <path d="M-13 -14.6 H13" stroke="#ce8c78" stroke-width=".7"/>
+        </g>
+        <g id="spell">
+          <ellipse cy="-21" rx="49" ry="55" fill="url(#aura)"/>
+          <g stroke="#ffdc96" stroke-width="1.6">
+            <path d="M-6 -5 C-42 -18 25 -19 27 -30 Q29 -36 16 -39 M-15 -24 Q-35 -33 -22 -45"/>
+            <path d="M-26 -16 C-25 -5 25 -3 23 -15" opacity=".62"/>
+          </g>
+          <use href="#glint" transform="translate(1 -14) scale(.9)" fill="#fff9cb"/>
+          <circle cx="-12" cy="-28" r="2" fill="#fff9cb"/>
+          <circle cx="18" cy="-21" r="1.6" fill="#fff9cb"/>
+        </g>
+        <g id="eye">
+          <path d="M-9 0 Q-7 -9 1 -9 Q8 -8 9 -1 Q7 7 0 8 Q-7 7 -9 0Z" fill="#fff6f2" stroke="#663b4a" stroke-width="1.5"/>
+          <g class="gaze" stroke="none">
+            <ellipse cy="-.7" rx="5.6" ry="7.1" fill="#4388a7"/>
+            <ellipse cy="2" rx="4.2" ry="4.5" fill="#76c5d6"/>
+            <ellipse cy="-1" rx="2.7" ry="4.8" fill="#1e3c58"/>
+            <ellipse cx="-1.5" cy="-3.6" rx="1.8" ry="2.1" fill="white"/>
+            <circle cx="2" cy="3" r="1" fill="#d7f7ff"/>
+          </g>
+        </g>
+        <path id="frames" d="M-29 4 L-23 3 M24 2 L29 .5 M-.5 4 Q1 1 3 3 M-23 5.3 a12 11.6 -7 1 1 24 0 a12 11.6 -7 1 1 -24 0 M1 4.2 a11 11.6 -7 1 1 22 0 a11 11.6 -7 1 1 -22 0"/>
+        <g id="arm">
+          <path fill="#ffccad" d="M50 43 L62 32 Q62 28 60 25 C59 22 62 21 64 24 L67 27 Q70 28 74 24 L77 20 Q80 18 80 22 L78 25 L82 22 Q86 21 84 25 L80 29 L84 27 Q88 27 85 30 Q76 38 68 37 L58 51Z"/>
+          <path d="M68 32 Q74 32 77 28" stroke="#cd846f" stroke-width="1.1"/>
+          <path fill="url(#jumper)" d="M15 30 Q23 27 36 40 L46 46 L55 37 L65 46 Q58 61 48 63 Q42 65 22 54 L15 49Z"/>
+          <path d="M28 50 Q44 64 52 59 L59 52" stroke="#723c8b" stroke-width="3"/>
+          <path fill="#ffb5ce" d="M53 38 L57 33 L68 43 L64 49Z"/>
+        </g>
+      </defs>
+      <ellipse cx="210" cy="165" rx="188" ry="102" transform="rotate(-12 210 165)" stroke="#fac1fa80" stroke-dasharray="2 6" stroke-width="1.6"/>
+      <path d="M114 27 A18 18 0 1 0 134 49 Q111 53 114 27Z" fill="#ffdf99"/>
+      <g class="sparkles" fill="#ffdf99">
+        <use href="#glint" transform="translate(27 166)"/>
+        <use href="#glint" transform="translate(293 32) scale(1.2)"/>
+        <use href="#glint" transform="translate(396 190)"/>
+        <use href="#glint" transform="translate(137 286) scale(.72)"/>
+        <use href="#glint" transform="translate(292 276)"/>
+        <use href="#glint" transform="translate(129 104) scale(.64)"/>
+        <use href="#glint" transform="translate(296 86) scale(.62)"/>
+        <use href="#glint" transform="translate(46 49) scale(.68)"/>
+      </g>
+      <g class="levitating">
+        <use href="#spell" transform="translate(88 156) scale(-1 1)"/>
+        <use href="#spell" transform="translate(332 146)"/>
+        <g transform="translate(210 106) scale(1.68)" stroke="#382536" stroke-width="2.2">
+          <!-- Волосся піднімається за плечима. -->
+          <path fill="#a06c4d" d="M-32 -14 C-34 8 -34 31 -48 33 Q-38 50 -19 44 L22 44 Q43 48 48 27 Q31 33 30 -15Z"/>
+          <path fill="#d4a77b" stroke="none" d="M-31 0 Q-25 21 -39 37 Q-25 31 -20 17 L21 14 Q31 33 40 32 Q32 21 28 1Z"/>
+          <!-- Підібгані ноги в смугастих шкарпетках. -->
+          <path fill="#454478" d="M-20 60 L21 60 L21 74 Q43 60 49 75 Q54 87 36 93 L-13 99 Q-23 96 -24 82Z"/>
+          <path fill="#ffb5ce" d="M-13 85 L-10 99 Q-24 104 -35 97 C-43 91 -37 86 -30 89 Q-25 90 -13 85Z"/>
+          <path d="M-22 90 L-20 98 M-28 92 L-27 98" stroke="#fff0cc"/>
+          <path fill="#646198" d="M-20 74 C-42 58 -55 73 -46 84 Q-40 95 21 101 L25 86 Q-3 80 -20 74Z"/>
+          <path d="M-42 78 Q-41 72 -32 74" stroke="#9694c3"/>
+          <path fill="#ffb5ce" d="M18 85 Q27 90 34 87 C42 85 44 93 37 97 Q29 102 14 101Z"/>
+          <path d="M23 89 L21 99 M29 90 L28 98" stroke="#fff0cc"/>
+          <use href="#arm" transform="scale(-1 1)"/>
+          <use href="#arm" transform="rotate(-5 19 32)"/>
+          <path fill="url(#jumper)" d="M-21 39 L-25 32 Q-17 24 1 24 Q18 24 25 34 L22 40 Q20 51 26 69 Q3 77 -26 69 Q-20 52 -21 39Z" stroke="none"/>
+          <path d="M-22 44 Q-20 51 -26 69 Q3 77 26 69 Q20 51 22 44"/>
+          <path d="M-22 66 Q0 72 22 66" stroke="#e397ca" stroke-width="2.8"/>
+          <path d="M-12 46 Q-5 44 0 49 Q5 44 12 46 V56 Q6 55 0 59 Q-6 55 -12 56Z" fill="#ffe5a8" stroke="#68366e" stroke-width="1.5"/>
+          <path d="M0 49 V58" stroke="#cb8a72" stroke-width="1.3"/>
+          <use href="#glint" transform="translate(0 40) scale(.57)" fill="#ffdc8d" stroke="none"/>
+          <g transform="rotate(-7)">
+            <path d="M-27 -16 C-23 -35 16 -36 25 -16 Q32 -3 25 15 Q20 28 3 30 Q-13 31 -23 19 Q-33 9 -27 -16Z" fill="#ffccad"/>
+            <g stroke="none">
+              <ellipse cx="-23.2" cy="8" rx="5.1" ry="7.4" fill="#df9981"/>
+              <ellipse cx="-23" cy="8" rx="3.3" ry="5.6" fill="#ffccad"/>
+              <ellipse cx="-15" cy="15" rx="5.8" ry="2.7" fill="#efa48f"/>
+              <ellipse cx="17" cy="14" rx="5.2" ry="2.5" fill="#efa48f"/>
+            </g>
+            <g class="eyes">
+              <use href="#eye" x="-10.5" y="4"/>
+              <use href="#eye" x="12.1" y="3.1"/>
+            </g>
+            <path d="M-20 -9 L-13 -12 L-6 -11 M6 -11 L12 -13 L19 -12" stroke="#92624e" stroke-width="2"/>
+            <path d="M1 10 L3.2 10.8" stroke="#c48872" stroke-width="1.4"/>
+            <path d="M-3 17 Q3 23 9 16" stroke="#9b505f" stroke-width="1.8"/>
+            <path d="M-31 12 C-41 -4 -37 -27 -24 -34 Q-6 -46 8 -36 C25 -40 35 -24 32 -6 Q28 2 26 13 Q26 -7 18 -16 Q10 -21 7 -29 Q2 -23 -7 -18 Q-14 -13 -21 -10 Q-22 3 -29 17Z" fill="#a06c4d"/>
+            <path d="M-33 -12 Q-29 -34 -8 -36 Q1 -37 5 -31 Q-8 -25 -18 -20 Q-24 -16 -27 -5Z" fill="#d4a77b" stroke="none"/>
+            <path d="M11 -33 Q26 -32 29 -17 Q31 -11 29 -6 Q27 -18 18 -24Z" fill="#c29068" stroke="none"/>
+            <use href="#frames" stroke="#915763" stroke-width="3"/>
+            <use href="#frames" stroke="#f7c2cb" stroke-width="1.65"/>
+            <path d="M-20 2 L-17 -2 M5 1 L8 -3" stroke="white" stroke-width="1.2"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(77 91) rotate(-19) scale(1.46)" fill="#ffe4a1">
+        <g class="drift">
+          <use href="#novel" color="#319f9b"/>
+          <path d="M0 7 Q-6 6 -6 0 Q0 0 0 7 M0 4 Q0 -3 7 -4 Q6 3 0 4"/>
+          <path d="M0 4 V11" stroke="#ffe4a1" stroke-width="1.5"/>
+        </g>
+      </g>
+      <g transform="translate(345 76) rotate(21) scale(1.54)" fill="#ffe4a1">
+        <g class="drift opposite">
+          <use href="#novel" color="#ab6cdb"/>
+          <path d="M1 -3 A6.6 6.6 0 1 0 7 6 Q-1 7 1 -3Z"/>
+          <use href="#glint" transform="translate(5 0) scale(.34)"/>
+        </g>
+      </g>
+      <g transform="translate(76 248) rotate(26) scale(1.07)" fill="#ffe4a1">
+        <g class="drift opposite">
+          <use href="#novel" color="#e37294"/>
+          <path d="M0 11 C-12 1 -4 -4 0 1 C5 -4 13 1 0 11Z"/>
+        </g>
+      </g>
+      <g transform="translate(346 231) rotate(-26) scale(1.12)" fill="#ffe4a1">
+        <g class="drift">
+          <use href="#novel" color="#638cdb"/>
+          <use href="#glint" transform="translate(.5 4) scale(.74)"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="main-controls">
+    <button class="primary" id="start" autofocus>Почати гру</button>
+    <div class="options">
+      <button id="choose-level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Рівні</button>
+      <button id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17h.01"/></svg>Як грати</button>
+    </div>
+    <p id="storage-warning" role="status" hidden>Не вдалося зберегти прогрес у браузері.</p>
+  </div>
+</dialog>
+<dialog id="map" aria-labelledby="map-title">
+  <form class="topbar" method="dialog">
+    <h2 id="map-title">Вибери рівень</h2>
+    <button id="map-close" aria-label="Закрити">×</button>
+  </form>
+  <div id="level-list"></div>
+</dialog>
+<dialog id="rules" aria-labelledby="rules-title">
+  <form class="topbar" method="dialog">
+    <h2 id="rules-title">Як грати</h2>
+    <button id="rules-close" aria-label="Закрити">×</button>
+  </form>
+  <h3>Знайди місце кожній книзі</h3>
+  <p>Перетягни книгу або вибери її й торкнися полиці. Щоб покласти книгу горизонтально, натисни «Повернути» або оберни її двома пальцями.</p>
+  <p>Вибери книжку, щоб побачити ширину й висоту в клітинках. Бірюзова рамка виділяє інші книги цього жанру, золота — парний декор.</p>
+  <p>Спирай щонайменше половину ширини книги на полицю чи інші книги. Декор не дає опори. Зайву книгу можна повернути в сумку.</p>
+  <h3>Як отримати три зірки</h3>
+  <p>Збери кожен жанр на одній полиці. Не змішуй жанри. Томи серії став вертикально в один ряд зліва направо за номером.</p>
+  <p>Кожна змішана полиця, розділений жанр чи порушений порядок серії коштує однієї зірки. За заповнену шафу завжди отримаєш хоча б одну.</p>
+  <h3>Бонус за сусідство</h3>
+  <p>Постав книжку впритул до її прикраси зліва чи справа. Бонус рахується окремо від зірок.</p>
+</dialog>
+<div id="viewport">
 <main id="game">
   <header class="masthead">
-    <div class="brand-icon" aria-hidden="true">📚</div>
-    <div><h1>Ще одну книжечку!</h1></div>
+    <button id="home-button" aria-label="Головне меню"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v12h5v-7h4v7h5V9"/></svg></button>
+    <span class="brand">Ще одну книжечку!</span>
+    <span id="best"></span>
+    <select id="levels" aria-label="Вибір рівня"></select>
   </header>
   <section class="level" aria-labelledby="title">
-    <div class="level-row"><select id="levels" aria-label="Вибір рівня"></select><span id="best"></span></div>
     <h2 id="title">Завантаження…</h2>
     <p id="hint"></p>
   </section>
   <div id="shelf-area"><div id="cabinet" aria-label="Книжкова шафа"></div></div>
-  <div class="feedback"><p id="status" role="status"></p><button id="next" hidden>Далі →</button></div>
+  <div class="feedback"><p id="status" role="status"></p></div>
   <section class="workbench" aria-labelledby="tray-title">
-    <div class="tray-heading"><h2 id="tray-title">Сумка</h2><span id="count"></span><nav id="paging" aria-label="Сторінки сумки" hidden><button id="prev-page" aria-label="Назад">‹</button><button id="next-page" aria-label="Уперед">›</button></nav></div>
+    <div class="tray-heading">
+      <h2 id="tray-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 11V6a4 4 0 0 1 8 0v5"/></svg>Сумка</h2>
+      <span id="count"></span>
+      <nav id="paging" aria-label="Сторінки сумки" hidden>
+        <button id="prev-page" aria-label="Назад">‹</button>
+        <button id="next-page" aria-label="Уперед">›</button>
+      </nav>
+    </div>
     <div id="tray"></div>
     <div class="actions">
       <button id="rotate" disabled>↻ Повернути</button>
       <button id="undo" disabled>↶ Скасувати</button>
       <button id="restart">⟲ Заново</button>
     </div>
-    <p class="tip">Утримуй книгу й поверни її двома пальцями.</p>
+    <p class="tip">Перетягни книгу або вибери її й торкнися полиці.</p>
   </section>
   <dialog id="dialogue" aria-label="Розмова між рівнями">
     <div id="dialogue-lines"></div>
-    <button id="dialogue-next">До наступного рівня →</button>
+    <button class="primary" id="dialogue-next">До наступного рівня →</button>
   </dialog>
 </main>
+</div>
+<dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title">Рівень пройдено!</h2>
+  <div id="result-stars"></div>
+  <div id="details"></div>
+  <button class="primary" id="next">Далі →</button>
+  <div class="options">
+    <button id="retry">Заново</button>
+    <button id="result-map">Рівні</button>
+  </div>
+</dialog>
+<noscript>Увімкни JavaScript, щоб почати гру.</noscript>
 <script type="module" src="./app.mjs"></script>
 </body>
 </html>
