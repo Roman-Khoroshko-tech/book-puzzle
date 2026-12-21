@@ -18,17 +18,30 @@ async function check(browser) {
     page.on('console',m=>{if (m.type()==='error') errors.push(m.text());});
     await page.addInitScript(levels => localStorage.setItem('one-more-book-v1',
       JSON.stringify(Object.fromEntries(levels.map(l=>[l.id,{stars:3,scoring:'grouping'}])))),campaign.levels);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto(url('play.html'));
     await page.waitForSelector('#home[open]');
     const hero = page.locator('#ruska');
     assert.equal(await hero.locator('.drift').count(),4);
     assert.ok(await hero.evaluate(el=>{
       const frame=el.getBoundingClientRect();
-      return [...el.querySelectorAll('.drift,.levitating')].every(item=>{
+      const animations=el.getAnimations({subtree:true});
+      // Після кількох поворотів рамка всієї групи охоплює й порожні кути.
+      // Вимірюємо окремі фігури в екранних координатах.
+      const pieces=[...el.querySelectorAll('.drift,.levitating :is(path,ellipse,use)')];
+      const inFrame=item=>{
         const r=item.getBoundingClientRect();
         return r.width>0 && r.height>0 && r.left>=frame.left && r.top>=frame.top &&
           r.right<=frame.right && r.bottom<=frame.bottom;
-      });
+      };
+      // Спільний цикл левітації (4 с) та жестів (5,6 с) триває 28 с.
+      for (const a of animations) a.pause();
+      for (let t=0;t<28000;t+=400) {
+        for (const a of animations) a.currentTime=t;
+        if (!pieces.every(inFrame)) return false;
+      }
+      return ['.shoulder','.forearm','.hair-wave','.head-tilt','.long-leg','.bent-knee']
+        .every(selector=>el.querySelector(selector).getAnimations().length>0);
     }),`Руська й книжки мають уміщатися в кадр ${width}×${height}`);
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await hero.evaluate(el=>el.getAnimations({subtree:true}).length),0);
