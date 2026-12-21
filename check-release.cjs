@@ -132,6 +132,10 @@ async function play(page,levels) {
       }
       await tap(page,selector);
       assert.equal(await page.getAttribute(selector,'aria-pressed'),'true',l.id+' · вибір '+id);
+      if (l.id==='collection' && id==='key') {
+        assert.equal(await page.locator(selector+' span').textContent(),'Злий клоун');
+        assert.match(await page.textContent('#status'),/Злий клоун.*Фігурка клоуна/);
+      }
       if (turned) await tap(page,'#rotate');
       const r = await page.locator('[data-cell="'+cell.id+'"]').boundingBox();
       const left = r.x+r.width*x/cell.w, top = r.y+r.height*y/cell.h;

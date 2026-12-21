@@ -49,6 +49,17 @@ function draftData() {
   return {format:'book-puzzle-draft',version:1,index,pack};
 }
 
+// Замінюємо лише старі стандартні підписи, залишаючи авторські назви й макет.
+function updateCollectionNames(data) {
+  const collection = data.levels.find(l=>l.id==='collection');
+  const book = collection?.books.find(b=>b.id==='key');
+  if (!book) return;
+  const figure = collection.cells.find(c=>c.id==='crime')?.decor?.find(d=>d.icon==='🤡' && d.bonusBook==='key');
+  if (book.title==='Воно' && book.genre==='Жахи') book.title='Злий клоун';
+  if (collection.title==='Колекція під наглядом Пеннівайза') collection.title='Колекція під наглядом клоуна';
+  if (figure?.name==='Пеннівайз') figure.name='Фігурка клоуна';
+}
+
 function readDraft(data) {
   if (data?.format !== 'book-puzzle-draft' || data.version !== 1)
     throw new Error('Очікується файл чернетки версії 1. Для levels.json вибери імпорт рівнів.');
@@ -56,6 +67,7 @@ function readDraft(data) {
   if (errors.length) throw new Error(errors.join('\n'));
   if (!Number.isInteger(data.index) || !data.pack.levels[data.index])
     throw new Error('Некоректний номер активного рівня.');
+  updateCollectionNames(data.pack);
   return data;
 }
 
@@ -756,6 +768,7 @@ function connectImport(buttonId,fileId,draft) {
       else {
         if (data?.format === 'book-puzzle-draft') throw new Error('Для чернетки вибери «Відкрити файл» у рядку чернетки.');
         validate(data);
+        updateCollectionNames(data);
         incoming = {pack:data,index:0};
       }
       await replacePack(incoming,draft ? 'Чернетку відкрито.' : 'Набір рівнів імпортовано.');

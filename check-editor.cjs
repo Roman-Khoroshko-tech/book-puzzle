@@ -36,6 +36,25 @@ async function check(browser) {
     buffer:Buffer.from(JSON.stringify({format:'book-puzzle-draft',version:1,index:0,pack:{levels}}))
   });
   await page.goto(pathToFileURL(path.join(__dirname,'editor.html')).href);
+  const old = structuredClone(campaign.levels[4]);
+  const key = old.books.find(b=>b.id==='key');
+  assert.equal(key.title,'Злий клоун');
+  key.title='Воно';
+  old.title='Колекція під наглядом Пеннівайза';
+  old.cells[1].decor[0].name='Пеннівайз';
+  old.books[0].title='Моя назва';
+  await page.evaluate(level=>localStorage.setItem('one-more-book-editor-v1',JSON.stringify({
+    format:'book-puzzle-draft',version:1,index:0,pack:{levels:[level]}
+  })),old);
+  await page.reload();
+  await page.frameLocator('#workspace').getByText('Злий клоун',{exact:true}).waitFor({state:'attached'});
+  const restored = (await download('export')).levels[0];
+  assert.equal(restored.books[0].title,'Моя назва');
+  assert.equal(restored.books.find(b=>b.id==='key').title,'Злий клоун');
+  assert.equal(restored.cells[1].decor[0].name,'Фігурка клоуна');
+  assert.equal(restored.title,'Колекція під наглядом клоуна');
+  await page.evaluate(()=>localStorage.removeItem('one-more-book-editor-v1'));
+  await page.reload();
   await click('next-level');
   assert.equal(await page.inputValue('#levels'),'1');
   await click('previous-level');
