@@ -84,12 +84,23 @@ dialog[open]:not(#home) { animation: appear .22s ease-out; }
 }
 #ruska { position: absolute; user-select: none; width: min(100%,70dvh,690px); height: 100%; }
 .levitating { animation: levitate 4s ease-in-out infinite; }
+/* Точки обертання задані в локальних координатах малюнка. */
+#ruska { --gesture: 5.6s; --delay: -2.8s; }
+.upper-body { transform-origin: 0 78px; animation: balance var(--gesture) ease-in-out infinite; }
+.head-tilt { transform-origin: 0 24px; transform: rotate(-4deg); animation: look var(--gesture) ease-in-out infinite; }
+.hair-wave { transform-origin: 24px 5px; animation: flutter 4s ease-in-out -.5s infinite; }
+.shoulder { transform-origin: 18px 41px; animation: reach var(--gesture) ease-in-out infinite; }
+.forearm { transform-origin: 47px 62px; animation: lift var(--gesture) ease-in-out infinite; }
+.delayed { animation-delay: var(--delay); }
+.long-leg { transform-origin: -12px 78px; animation: swing 4s ease-in-out -.4s infinite; }
+.trailing-leg { transform-origin: 11px 78px; animation: swing 4s ease-in-out -2.4s infinite; }
+.bent-knee { transform-origin: 7px 111px; animation: bend 4s ease-in-out -.8s infinite; }
 .drift, .eyes { transform-box: fill-box; transform-origin: center; }
-.drift { animation: drift 2.6s ease-in-out infinite alternate; }
-.drift.opposite { animation-direction: alternate-reverse; }
+.drift { animation: drift var(--gesture) ease-in-out infinite; }
+.drift.opposite { animation-delay: var(--delay); }
 .sparkles { animation: twinkle 1.8s ease-in-out infinite alternate; }
-.eyes { animation: blink 4.8s ease-in-out infinite; }
-.gaze { animation: glance 4.8s ease-in-out infinite; }
+.eyes { animation: blink var(--gesture) ease-in-out infinite; }
+.gaze { animation: glance var(--gesture) ease-in-out infinite; }
 #start, #next { min-width: 176px; }
 .options { display: flex; gap: 9px; justify-content: center; margin-top: 18px; }
 .options button { display: flex; gap: 7px; align-items: center; justify-content: center; font-size: .94rem; }
@@ -338,8 +349,18 @@ dialog p + p { margin-top: .5rem; }
   #logo { font-size: 9dvh; }
 }
 @keyframes appear { from { opacity: 0; translate: 0 7px; } }
-@keyframes levitate { 0%,100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
-@keyframes drift { from { transform: translateY(5px) rotate(-5deg); } to { transform: translateY(-7px) rotate(5deg); } }
+@keyframes levitate { 0%,100% { transform: translateY(-9px); } 50% { transform: translateY(8px); } }
+@keyframes balance { 0%,100% { transform: rotate(2.5deg); } 50% { transform: rotate(-2.5deg); } }
+@keyframes look { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } }
+@keyframes flutter { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(9deg); } }
+@keyframes reach { 0%,100% { transform: rotate(-11deg); } 50% { transform: rotate(9deg); } }
+@keyframes lift { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(5deg); } }
+@keyframes swing { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
+@keyframes bend { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(9deg); } }
+@keyframes drift {
+  0%,100% { transform: translate(4px,-16px) rotate(-9deg); }
+  50% { transform: translate(-3px,13px) rotate(8deg); }
+}
 @keyframes twinkle { from { opacity: .45; } }
 @keyframes blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.06); } }
 @keyframes glance { 0%,45%,100% { transform: translateX(1.65px); } 51%,94% { transform: translateX(-1.65px); } }
