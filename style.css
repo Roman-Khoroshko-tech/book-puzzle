@@ -265,6 +265,22 @@ dialog p + p { margin-top: .5rem; }
 .decor.target { box-shadow: inset 0 0 0 1px #ffdd8799; }
 .decor.target::before { z-index: 1; content: '◆'; position: absolute; top: 2px; left: 3px; color: var(--gold); font-size: .73rem; }
 .decor.lit { background: #ffd18055; box-shadow: inset 0 0 0 2px var(--gold),0 0 12px #ffe78088; }
+.aiming .decor {
+  --grid-line: #ffd4af99;
+  border-radius: 0;
+  outline: 1px solid #ffc9a8;
+  outline-offset: -1px;
+  background: repeating-linear-gradient(135deg,#fbab8538 0 2px,transparent 2px 6px),#55293f99;
+}
+.aiming .decor.lit { outline: 2px solid var(--gold); outline-offset: -2px; }
+.aiming .decor.blocked { background: #bf304aaa; --grid-line: #fff1d7; outline-color: #fff1d7; }
+.aiming .decor::after {
+  background:
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0 / var(--step) var(--step),
+    linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0 / var(--step) var(--step),
+    var(--picture,none) center bottom / contain no-repeat;
+  filter: none;
+}
 .book {
   container-type: size; display: grid; place-items: center; isolation: isolate;
   touch-action: none; user-select: none; padding: 0; color: #fffdf2; border: none;
@@ -299,6 +315,7 @@ dialog p + p { margin-top: .5rem; }
   border: 2px dashed #cafbda; border-radius: 4px; box-shadow: 0 0 7px #74f6dc80;
 }
 .carried { position: fixed; z-index: 20; pointer-events: none; opacity: .86; filter: drop-shadow(0 6px 6px #180f3088); }
+.carried.blocked { opacity: .55; outline: 2px solid #ff92a5; }
 .in-hand { opacity: .22; }
 
 /* Полотняна сумка */

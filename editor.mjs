@@ -1,4 +1,4 @@
-import {validate,issues,FIELD,layout,displaySizes,dimensions,joinCells,boardError,restorePlan,rateArrangement} from './engine.mjs';
+import {validate,issues,FIELD,layout,displaySizes,dimensions,joinCells,boardError,restorePlan,rateArrangement,genreColors} from './engine.mjs';
 
 const get = id => document.getElementById(id);
 const embedded = id => JSON.parse(get(id).textContent);
@@ -216,6 +216,20 @@ function field(obj,key,label,type='text',minimum=0,bounds=null) {
       obj[key] = [...new Set(input.value.split(',').map(s => s.trim()).filter(Boolean))];
     else if (input.value === '') delete obj[key];
     else obj[key] = type === 'number' ? input.valueAsNumber : input.value;
+    if (key==='genre' || key==='color') {
+      const books = level().books;
+      if (key==='genre' && obj.genre) {
+        const peer = books.find(b=>b!==obj && b.genre===obj.genre);
+        if (peer) obj.color = peer.color;
+      }
+      if (key==='color' && obj.genre) {
+        for (const book of books) if (book.genre===obj.genre) book.color=obj.color;
+      }
+      const colors = genreColors(books);
+      get('books').querySelectorAll('input[type="color"]').forEach((control,i)=>{
+        control.value = colors.get(books[i].genre) ?? books[i].color ?? '#000000';
+      });
+    }
     if (key === 'title' && obj === level()) renderPicker();
     if (bounds) {
       for (const control of get('shelves').querySelectorAll('.geometry input')) control.refreshLimit();
@@ -382,6 +396,7 @@ function bookRect(book) {
 function renderGrid() {
   syncWorkspace();
   const {cells,books} = level();
+  const colors = genreColors(books);
   drawerScale = Math.max(1,Math.floor(Math.min((get('grid-wrap').clientWidth-20)/FIELD.w,
     Math.max(240,window.innerHeight-350)/FIELD.h,21)));
   grid.style.width = FIELD.w*drawerScale+'px';
@@ -405,7 +420,7 @@ function renderGrid() {
     if (!book.preview || book.preview.inBag) continue;
     const rect = bookRect(book);
     const el = draw(book,rect,String(i+1),'book-plan');
-    el.style.backgroundColor = book.color;
+    el.style.backgroundColor = colors.get(book.genre) ?? book.color;
     el.title = book.title || '';
   }
   const valid = !issues({levels:[level()]}).length;
@@ -613,6 +628,7 @@ function render() {
 }
 
 function renderBooks(current) {
+  const colors = genreColors(current.books);
   const books = current.books.map((book,i) => {
     const panel = card(book.title || 'Книжка '+(i+1),current.books,book);
     const name = field(book,'title','Назва');
@@ -625,8 +641,10 @@ function renderBooks(current) {
         if (option) option.textContent = book.title || book.id;
       }
     });
+    const cover = field(book,'color','Колір','color');
+    if (colors.has(book.genre)) cover.querySelector('input').value = colors.get(book.genre);
     panel.append(fields(name,field(book,'w','Ширина','number',1),field(book,'h','Висота','number',1),
-      field(book,'color','Колір','color'),field(book,'genre','Жанр'),field(book,'series','Серія'),
+      cover,field(book,'genre','Жанр'),field(book,'series','Серія'),
       field(book,'volume','Том','number',1)));
     const pos = bookRect(book);
     const controls = arrows(book);

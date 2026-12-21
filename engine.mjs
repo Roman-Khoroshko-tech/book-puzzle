@@ -1,6 +1,6 @@
 const integer = Number.isInteger;
 const positive = n => integer(n) && n > 0;
-const overlap = (a,b) => a.x < b.x+b.w && b.x < a.x+a.w &&
+export const overlap = (a,b) => a.x < b.x+b.w && b.x < a.x+a.w &&
   a.y < b.y+b.h && b.y < a.y+a.h;
 const inside = (r,c) => r.x >= 0 && r.y >= 0 && r.x+r.w <= c.w && r.y+r.h <= c.h;
 
@@ -214,10 +214,23 @@ export function issues(data,draft=false,arranging=false) {
   return errors;
 }
 
+// Для старих наборів з різними обкладинками беремо перший колір жанру.
+export function genreColors(books) {
+  const colors = new Map();
+  for (const {genre,color} of books) {
+    if (genre && color && !colors.has(genre)) colors.set(genre,color);
+  }
+  return colors;
+}
+
 export function validate(data,arranging=false) {
   const errors = issues(data,false,arranging);
   if (errors.length) throw new Error(errors.join('\n'));
-  return data.levels.map(l => ({...l,cells:joinCells(l.cells)}));
+  return data.levels.map(l => {
+    const colors = genreColors(l.books);
+    const books = l.books.map(b => ({...b,color:colors.get(b.genre) ?? b.color}));
+    return {...l,books,cells:joinCells(l.cells)};
+  });
 }
 
 

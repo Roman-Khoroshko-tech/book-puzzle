@@ -170,6 +170,29 @@ async function play(page,levels) {
     await source.tap('.level-card[aria-current]');
     assert.equal(await source.inputValue('#levels'),'30');
     assert.equal(await source.textContent('#title'),campaign.levels[30].title);
+    await source.selectOption('#levels','3');
+    const forest = source.locator('#tray [data-book="forest"]');
+    await forest.tap();
+    await source.tap('#rotate');
+    const plant = source.locator('.aiming .decor');
+    const grid = await plant.evaluate(el=>{
+      const step = parseFloat(getComputedStyle(el).getPropertyValue('--step'));
+      const rect = el.getBoundingClientRect();
+      return [Math.round(rect.width/step),Math.round(rect.height/step),
+        getComputedStyle(el,'::after').backgroundSize];
+    });
+    assert.deepEqual(grid.slice(0,2),[3,7]);
+    assert.match(grid[2],/px .*px, .*px .*px/);
+    const start = await center(source,'#tray [data-book="forest"]');
+    const wide = await source.locator('[data-cell="wide"]').boundingBox();
+    await source.mouse.move(start.x,start.y);
+    await source.mouse.down();
+    await source.mouse.move(wide.x+wide.width*8/13,wide.y+wide.height*6/12,{steps:5});
+    await source.waitForSelector('.decor.blocked');
+    assert.match(await source.textContent('#status'),/декор/);
+    await source.mouse.up();
+    assert.equal(await source.locator('.blocked').count(),0);
+    assert.equal(await forest.count(),1);
     assert.deepEqual(await source.evaluate(()=>JSON.parse(localStorage.getItem('one-more-book-v1'))),oldProgress);
     await source.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
     await source.reload();

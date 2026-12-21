@@ -1,4 +1,4 @@
-import {FIELD, layout, displaySizes, validate, dimensions, snap, rateArrangement, restorePlan} from './engine.mjs';
+import {FIELD, layout, displaySizes, validate, dimensions, snap, overlap, rateArrangement, restorePlan} from './engine.mjs';
 import {progressKey,roundKey,newRound,moveBook,undoMove,restoreRound,readProgress,mergeProgress,bestResult,progressSummary,bonusTargets} from './session.mjs';
 
 const byId = id => document.getElementById(id);
@@ -396,16 +396,20 @@ function targetAt(id,element,clientX,clientY,anchor={x:.5,y:.5},turned=state[id]
   const x = (clientX-rect.left)/rect.width*cell.w-size.w*anchor.x;
   const y = (clientY-rect.top)/rect.height*cell.h-size.h*anchor.y;
   const place = snap(level,state,id,cell,x,y,turned);
-  return {shelf,cell,place};
+  const rectOnGrid = {x:Math.round(x),y:Math.round(y),...size};
+  const blocked = place ? -1 : (cell.decor ?? []).findIndex(item=>overlap(rectOnGrid,item));
+  return {shelf,cell,place,obstacle:blocked<0 ? null : shelf.querySelectorAll('.decor')[blocked]};
 }
+
+const decorWarning = 'Ці клітинки займає декор.';
 
 function placeAt(id,element,x,y,anchor,turned=state[id].turned) {
   const target = targetAt(id,element,x,y,anchor,turned);
-  if (target?.place) commit(id,target.place);
-  else if (element?.closest('#tray') || (!state[id].cell && turned !== state[id].turned)) {
+  if (target?.place) return commit(id,target.place);
+  if (element?.closest('#tray') || (!state[id].cell && turned !== state[id].turned)) {
     commit(id,{turned});
-    if (target) feedback('Бракує місця або опори під половиною книги.',true);
-  } else if (target) feedback('Бракує місця або опори під половиною книги.',true);
+  }
+  if (target) feedback(target.obstacle ? decorWarning : 'Бракує місця або опори під половиною книги.',true);
 }
 
 const pointAt = event => ({x:event.clientX,y:event.clientY});
@@ -428,16 +432,21 @@ function preview() {
     drag.source.classList.add('in-hand');
   }
   const floating = drag.floating;
-  if (drag.shownTurn !== turned) {
-    feedback(bookInfo(book,turned));
-    drag.shownTurn = turned;
-  }
   floating.classList.toggle('turned',turned);
   const size = sizeBook(floating,book,turned);
   floating.style.left = point.x-size.w*unit*anchor.x+'px';
   floating.style.top = point.y-size.h*unit*anchor.y+'px';
   const under = document.elementFromPoint(point.x,point.y);
   const target = targetAt(id,under,point.x,point.y,anchor,turned);
+  const obstacle = target?.obstacle;
+  if (drag.obstacle !== obstacle || drag.shownTurn !== turned) {
+    drag.obstacle?.classList.remove('blocked');
+    obstacle?.classList.add('blocked');
+    floating.classList.toggle('blocked',Boolean(obstacle));
+    feedback(obstacle ? decorWarning : bookInfo(book,turned),Boolean(obstacle));
+    drag.obstacle = obstacle;
+    drag.shownTurn = turned;
+  }
   if (!target?.place) return drag.ghost?.remove();
   const ghost = drag.ghost ??= document.createElement('div');
   ghost.className = 'ghost';
@@ -507,6 +516,7 @@ function cancelDrag() {
   cancelAnimationFrame(pendingFrame);
   pendingFrame = null;
   drag.floating?.remove();
+  drag.obstacle?.classList.remove('blocked');
   drag.ghost?.remove();
   if (drag.previousFeedback) {
     feedback(...drag.previousFeedback);

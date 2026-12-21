@@ -9,6 +9,25 @@ const pack = load('levels.json');
 const campaign = validate(pack);
 const solutions = load('docs/solutions.json');
 
+test('Жанр має сталий колір, а різні жанри одного рівня відрізняються',()=>{
+  const palette = new Map();
+  for (const level of pack.levels) {
+    const used = new Map();
+    for (const {genre,color} of level.books) {
+      if (!genre) continue;
+      if (palette.has(genre)) assert.equal(color,palette.get(genre),genre);
+      if (used.has(color)) assert.equal(genre,used.get(color),level.id);
+      palette.set(genre,color);
+      used.set(color,genre);
+    }
+  }
+  const legacy = structuredClone(pack.levels.find(l=>l.id==='window'));
+  legacy.books[2].color = '#123456';
+  const [playable] = validate({levels:[legacy]});
+  assert.equal(playable.books[2].color,playable.books[0].color);
+  assert.equal(legacy.books[2].color,'#123456');
+});
+
 test('Порядок та ID попередньої кампанії збережено для відкриття рівня 31', () => {
   const original = [
     'first','genres','series','window','collection','level-6','postcards','bookends','prologue','bridge',
