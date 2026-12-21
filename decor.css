@@ -1,0 +1,15 @@
+.decor[data-icon="🪴"] { --picture: url("./assets/plant.svg"); font-size: 0; }
+.decor[data-icon="🧸"] { --picture: url("./assets/bear.svg"); font-size: 0; }
+.decor[data-icon="🤡"] { --picture: url("./assets/clown.svg"); font-size: 0; }
+.decor[data-icon="🪐"] { --picture: url("./assets/planet.svg"); font-size: 0; }
+.decor[data-icon="☕"] { --picture: url("./assets/mug.svg"); font-size: 0; }
+.decor[data-icon="🐚"] { --picture: url("./assets/shell.svg"); font-size: 0; }
+.decor[data-icon="🧭"] { --picture: url("./assets/compass.svg"); font-size: 0; }
+.decor[data-icon="🦉"] { --picture: url("./assets/owl.svg"); font-size: 0; }
+.decor[data-icon="🕯️"] { --picture: url("./assets/candle.svg"); font-size: 0; }
+.decor[data-icon="🐈"] { --picture: url("./assets/cat.svg"); font-size: 0; }
+.decor[data-icon="🌙"] { --picture: url("./assets/moon.svg"); font-size: 0; }
+.decor[data-icon="👑"] { --picture: url("./assets/crown.svg"); font-size: 0; }
+.decor::after {
+  content: ''; position: absolute; inset: 0; background: var(--picture,none) center / 100% 100% no-repeat;
+}

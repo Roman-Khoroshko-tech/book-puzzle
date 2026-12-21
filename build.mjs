@@ -45,7 +45,7 @@ function inlineAssets(source) {
   });
 }
 function page(template,name,extra='') {
-  const css = '<style>\n'+inlineAssets(read(name==='app'?'style.css':'editor.css'))+'\n</style>';
+  const css = '<style>\n'+inlineAssets(insert(read(name==='app'?'style.css':'editor.css'),'@import "./decor.css";',read('decor.css')))+'\n</style>';
   const withStyles = insert(inlineAssets(template),
     '<link rel="stylesheet" href="./'+(name==='app'?'style':'editor')+'.css">',css);
   return insert(withStyles,'<script type="module" src="./'+name+'.mjs"></script>',

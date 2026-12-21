@@ -1,3 +1,4 @@
+import {turnOrigin,animateTurn} from './motion.mjs';
 import {validate,issues,FIELD,layout,displaySizes,dimensions,joinCells,boardError,restorePlan,rateArrangement,genreColors} from './engine.mjs';
 
 const get = id => document.getElementById(id);
@@ -99,7 +100,7 @@ function restore() {
 const fieldNames = {
   title:'Назва',hint:'Підказка',w:'Ширина',h:'Висота',color:'Колір',volume:'Том',
   seriesOrder:'Серії з перевіркою порядку',name:'Назва',bonusBook:'Книжка для бонусу',
-  genre:'Жанр',series:'Серія',icon:'Символ',speaker:'Хто говорить',text:'Репліка'
+  genre:'Жанр',series:'Серія',icon:'Символ'
 };
 function diagnostics() {
   const messages = issues(pack);
@@ -260,9 +261,9 @@ const showBooks = get('show-books');
 const workspace = get('workspace');
 let revision = 0, displayed = '', playable, liveState, incomplete;
 
-// Заголовок, підказку й репліки видно тільки в тестовій грі. Не перезавантажуй
+// Заголовок і підказку видно тільки в тестовій грі. Не перезавантажуй
 // iframe посеред введення тексту, якщо доступність оцінки не змінилася.
-function workspaceKey({title,hint,dialogue,...model}) {
+function workspaceKey({title,hint,...model}) {
   return JSON.stringify(model);
 }
 
@@ -414,12 +415,13 @@ function renderGrid() {
   for (const [i,cell] of cells.entries()) {
     draw(cell,cell,String(i+1),'section-box');
     for (const item of cell.decor ?? [])
-      draw(item,{...item,x:cell.x+item.x,y:cell.y+item.y},item.icon || '◆','decor');
+      draw(item,{...item,x:cell.x+item.x,y:cell.y+item.y},item.icon || '◆','decor').dataset.icon = item.icon ?? '';
   }
   if (showBooks.checked) for (const [i,book] of books.entries()) {
     if (!book.preview || book.preview.inBag) continue;
     const rect = bookRect(book);
     const el = draw(book,rect,String(i+1),'book-plan');
+    el.dataset.index = i;
     el.style.backgroundColor = colors.get(book.genre) ?? book.color;
     el.title = book.title || '';
   }
@@ -553,42 +555,6 @@ function bonusField(item) {
   return label;
 }
 
-function renderDialogue(current) {
-  const lines = current.dialogue ?? [];
-  get('lines').replaceChildren(...lines.map((line,i) => {
-    const panel = make('div');
-    panel.className = 'card';
-    const head = make('div');
-    head.className = 'card-head';
-    head.append(make('strong','Репліка '+(i+1)));
-    const update = dest => {
-      lines.splice(i,1);
-      if (dest!==undefined) lines.splice(dest,0,line);
-      if (!lines.length) delete current.dialogue;
-      commit();
-      renderDialogue(current);
-      syncWorkspace();
-    };
-    for (const [delta,caption,label] of [[-1,'↑','Перемістити вище'],[1,'↓','Перемістити нижче'],[0,'Видалити','Видалити']]) {
-      const action = button(caption,() => update(delta ? i+delta : undefined));
-      action.setAttribute('aria-label',label+' репліку '+(i+1));
-      action.disabled = i+delta<0 || i+delta>=lines.length;
-      head.append(action);
-    }
-    const text = field(line,'text','Репліка','textarea');
-    text.className = 'full';
-    panel.append(head,fields(field(line,'speaker','Хто говорить'),text));
-    return panel;
-  }));
-}
-get('add-line').onclick = () => {
-  (level().dialogue ??= []).push({speaker:'Руська',text:''});
-  commit();
-  renderDialogue(level());
-  syncWorkspace();
-  get('lines').lastElementChild.querySelector('textarea').focus();
-};
-
 function render() {
   renderPicker();
   const current = level();
@@ -597,7 +563,6 @@ function render() {
   const hint = field(current,'hint','Підказка для гравця');
   hint.className = 'full';
   get('meta').replaceChildren(field(current,'title','Назва'),hint,seriesField);
-  renderDialogue(current);
 
   const shelves = current.cells.map((cell,i) => {
     const panel = card('Полиця '+(i+1),current.cells,cell,null,true);
@@ -674,6 +639,8 @@ function renderBooks(current) {
       label.append(input); coords.append(label);
     }
     controls.append(button(pos.turned?'Вертикально':'Горизонтально',() => {
+      const plan = () => grid.querySelector('.book-plan[data-index="'+current.books.indexOf(book)+'"]');
+      const origin = turnOrigin(plan());
       const turned = !pos.turned;
       const size = dimensions(book,turned);
       const rect = bookRect(book);
@@ -682,6 +649,7 @@ function renderBooks(current) {
       selected = {obj:book,parent:null}; showBooks.checked = true;
       mode(true);
       commit(); render();
+      animateTurn(plan(),origin,turned ? 1 : -1);
     }));
     panel.append(coords,controls);
     return panel;
@@ -800,7 +768,10 @@ connectImport('load-draft','draft-file',true);
 
 function gameData(data) {
   const copy = structuredClone(data);
-  for (const l of copy.levels) for (const book of l.books) delete book.preview;
+  for (const l of copy.levels) {
+    delete l.dialogue;
+    for (const book of l.books) delete book.preview;
+  }
   return copy;
 }
 

@@ -49,20 +49,13 @@ async function check(browser) {
     {id:'a',cell:'left',x:0,y:0,turned:false},
     {id:'b',cell:'left',x:2,y:0,turned:false}
   ]);
-  await click('add-line');
-  assert.equal(await page.isHidden('#evaluation'),true);
   const text = 'Тут <ліс> і </script>!';
-  await page.fill('#lines textarea',text);
-  await click('add-line');
-  await page.locator('#lines textarea').last().fill('Привіт!');
-  await page.click('[aria-label="Перемістити вище репліку 2"]');
-  await page.click('[aria-label="Видалити репліку 1"]');
-  await click('undo');
+  await page.locator('#meta input').nth(1).fill(text);
   await page.reload();
-  assert.deepEqual(await page.locator('#lines textarea').evaluateAll(nodes => nodes.map(n => n.value)),['Привіт!',text]);
+  assert.equal(await page.locator('#meta input').nth(1).inputValue(),text);
   const exported = await download('export');
   assert.equal(exported.levels[0].books[0].preview,undefined);
-  assert.deepEqual(exported.levels[0].dialogue.map(line => line.text),['Привіт!',text]);
+  assert.equal(exported.levels[0].hint,text);
   await click('campaign');
   await page.click('#replace button[value=cancel]');
   assert.equal(await page.locator('#levels option').count(),1);
@@ -75,6 +68,18 @@ async function check(browser) {
   await click('redo');
   const workspace = page.frameLocator('#workspace');
   await workspace.locator('[data-book="e"]').waitFor();
+  const checkPlant = async el => {
+    const style = getComputedStyle(el,'::after');
+    const image = new Image();
+    image.src = style.backgroundImage.slice(5,-2);
+    await image.decode();
+    const rect = el.getBoundingClientRect();
+    return [style.backgroundSize,Math.abs(rect.width/5-rect.height/7)<.02];
+  };
+  assert.deepEqual(await workspace.locator('.decor').evaluate(checkPlant),['100% 100%',true]);
+  await click('design');
+  assert.deepEqual(await page.locator('#grid .decor').evaluate(checkPlant),['100% 100%',true]);
+  await click('arrange');
   for (const width of [320,360,768,1366]) {
     await page.setViewportSize({width,height:720});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth),true,'Ширина '+width);
@@ -114,7 +119,7 @@ async function check(browser) {
   await page.frameLocator('#workspace').locator('.shelved').first().waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('one-more-book-v1')),null);
   assert.deepEqual(errors,[]);
-  console.log('Редактор · оцінка, контрольні ходи, репліки, кампанія та чернетка перевірені');
+  console.log('Редактор · оцінка, контрольні ходи, підказку, кампанія та чернетка перевірені');
 }
 
 (async () => {

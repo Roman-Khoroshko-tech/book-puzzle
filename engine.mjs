@@ -150,8 +150,6 @@ export function issues(data,draft=false,arranging=false) {
     const report = (field,message) => fail(path+' · '+field,message);
     strings(l,path,['title','hint']);
     if (!list(l.cells,path+' · полиці',true,true) || !list(l.books,path+' · книги',true,true)) continue;
-    if (l.dialogue !== undefined && list(l.dialogue,path+' · dialogue'))
-      l.dialogue.forEach((line,j) => strings(line,path+' · репліка '+(j+1),['speaker','text']));
     const series = l.seriesOrder === undefined ? [] : l.seriesOrder;
     if (!Array.isArray(series) || !series.every(named) || new Set(series).size !== series.length) {
       report('seriesOrder','потрібен список унікальних назв серій');

@@ -97,6 +97,15 @@ async function check(browser) {
         for (const s of document.querySelectorAll('[data-cell]')) {
           const r = box(s), c = level.cells.find(c=>c.id===s.dataset.cell);
           if (Math.abs(r.width/c.w-r.height/c.h)>.1) messages.push(c.id);
+          const decor = s.querySelectorAll('.decor');
+          if (decor.length!==(c.decor?.length ?? 0)) messages.push('Кількість прикрас');
+          for (const [i,el] of decor.entries()) {
+            const d = c.decor[i], a = box(el), art = getComputedStyle(el,'::after');
+            if (Math.abs(a.width-d.w*r.width/c.w)>.1 || Math.abs(a.height-d.h*r.height/c.h)>.1 ||
+                Math.abs(a.left-r.left-d.x*r.width/c.w)>.1 || Math.abs(a.top-r.top-d.y*r.height/c.h)>.1 ||
+                art.backgroundSize!=='100% 100%' || !art.backgroundImage.includes('data:image/svg+xml'))
+              messages.push('Декор '+d.icon);
+          }
         }
         for (const el of document.querySelectorAll('.actions button'))
           if (box(el).height<44 || box(el).bottom>innerHeight) messages.push(el.id);

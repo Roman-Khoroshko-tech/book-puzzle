@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const campaign = require('./levels.json');
 const solutions = require('./docs/solutions.json');
-const files = ['index.html','engine.mjs','session.mjs','app.mjs','levels.json','style.css',
+const files = ['index.html','engine.mjs','session.mjs','app.mjs','levels.json','style.css','decor.css','motion.mjs',
   ...readdirSync(path.join(__dirname,'assets')).map(name=>'assets/'+name)];
 const types = {html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',
   svg:'image/svg+xml',png:'image/png',webp:'image/webp'};
@@ -43,6 +43,32 @@ async function gesture(page) {
   const a = {...await center(page,'#tray [data-book="a"]'),id:1};
   const shelf = await page.locator('[data-cell="top"]').boundingBox();
   const to = {x:shelf.x+shelf.width/8,y:shelf.y+shelf.height*7/11,id:1};
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const middle = {x:shelf.x+shelf.width/2,y:shelf.y+shelf.height*.75,id:1};
+  await send('touchStart',a);
+  await send('touchMove',middle);
+  await page.waitForSelector('.ghost');
+  await send('touchStart',middle,{x:middle.x+50,y:middle.y,id:2});
+  await send('touchMove',middle,{x:middle.x,y:middle.y+50,id:2});
+  await page.waitForSelector('.carried.turned');
+  assert.deepEqual(await page.locator('.carried,.ghost').evaluateAll(nodes =>
+    nodes.map(el=>el.getAnimations().find(a=>a.id==='book-turn')?.effect.getTiming().duration)),[250,250]);
+  await send('touchCancel');
+  await tap(page,'#tray [data-book="a"]');
+  const turns = await page.evaluate(() => {
+    const rotate = document.querySelector('#rotate');
+    const selected = () => document.querySelector('#tray [aria-pressed=true]');
+    rotate.click();
+    const animation = selected().getAnimations().find(a=>a.id==='book-turn');
+    animation.pause();
+    animation.currentTime = 125;
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(selected()).transform);
+    for (let i=0;i<9;i++) rotate.click();
+    return [Math.round(Math.atan2(matrix.b,matrix.a)*180/Math.PI),selected().classList.contains('turned')];
+  });
+  assert.deepEqual(turns,[-45,false]);
+  await page.click('#restart');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await send('touchStart',a);
   await send('touchMove',to);
   await page.waitForSelector('.ghost');
@@ -52,6 +78,7 @@ async function gesture(page) {
   await send('touchStart',a,{x:a.x+50,y:a.y,id:2});
   await send('touchMove',a,{x:a.x,y:a.y-50,id:2});
   await page.waitForSelector('.carried.turned');
+  assert.equal(await page.locator('.carried').evaluate(el=>el.getAnimations().some(a=>a.id==='book-turn')),false);
   await send('touchEnd');
   await page.waitForSelector('#tray .turned');
   await page.click('#undo');
@@ -69,6 +96,14 @@ async function gesture(page) {
   await send('touchMove',to);
   await send('touchEnd');
   await page.waitForSelector('.shelved');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  assert.equal(await page.evaluate(()=>{
+    document.querySelector('#rotate').click();
+    return document.querySelector('.shelved.turned').getAnimations().find(a=>a.id==='book-turn')?.effect.getTiming().duration;
+  }),250);
+  await page.click('#undo');
+  await page.waitForSelector('.shelved:not(.turned)');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.reload();
   await page.tap('#start');
   assert.equal(await page.locator('.shelved').count(),1);
@@ -120,10 +155,7 @@ async function play(page,levels) {
       break;
     }
     await tap(page,'#next');
-    if (l.dialogue?.length) {
-      assert.equal(await page.locator('#dialogue-lines p').count(),l.dialogue.length);
-      await tap(page,'#dialogue-next');
-    }
+    assert.equal(await page.locator('dialog[open]').count(),0);
   }
   await page.reload();
   await page.waitForSelector('#home');

@@ -1,3 +1,4 @@
+import {turnOrigin,animateTurn} from './motion.mjs';
 import {FIELD, layout, displaySizes, validate, dimensions, snap, overlap, rateArrangement, restorePlan} from './engine.mjs';
 import {progressKey,roundKey,newRound,moveBook,undoMove,restoreRound,readProgress,mergeProgress,bestResult,progressSummary,bonusTargets} from './session.mjs';
 
@@ -306,7 +307,7 @@ function feedback(message,error=false) {
   status.classList.toggle('error',error);
 }
 
-function commit(id,place) {
+function commit(id,place,origin=null) {
   const action = moveBook(level,round(),id,place,Boolean(workspace));
   if (action.error) return feedback(action.error,true);
   if (state === action.round.state) return feedback('');
@@ -322,7 +323,8 @@ function commit(id,place) {
   }
   if (!finished && !place.cell) feedback(bookInfo(level.books.find(b => b.id === id)));
   render();
-  if (place.cell && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (origin) animateTurn(game.querySelector('.book[aria-pressed=true]'),origin,place.turned ? 1 : -1);
+  else if (place.cell && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     cabinet.querySelector('[aria-pressed=true]')?.animate([
       {transform:'translateY(-4px)'},{transform:'translateY(1px)'},{transform:'translateY(0)'}
     ],{duration:180,easing:'ease-out'});
@@ -355,8 +357,8 @@ function finish(rating) {
     p.textContent = text;
     return p;
   }));
-  next.hidden = last && testMode && !level.dialogue?.length;
-  next.textContent = !last ? 'Далі →' : level.dialogue?.length ? 'Розмова' : 'До меню';
+  next.hidden = last && testMode;
+  next.textContent = !last ? 'Далі →' : 'До меню';
   result.showModal();
 }
 
@@ -432,10 +434,14 @@ function preview() {
     drag.source.classList.add('in-hand');
   }
   const floating = drag.floating;
+  const turning = drag.shownTurn !== undefined && drag.shownTurn !== turned;
+  const fromBook = turning && turnOrigin(floating);
+  const fromGhost = turning && turnOrigin(drag.ghost);
   floating.classList.toggle('turned',turned);
   const size = sizeBook(floating,book,turned);
   floating.style.left = point.x-size.w*unit*anchor.x+'px';
   floating.style.top = point.y-size.h*unit*anchor.y+'px';
+  animateTurn(floating,fromBook,drag.direction);
   const under = document.elementFromPoint(point.x,point.y);
   const target = targetAt(id,under,point.x,point.y,anchor,turned);
   const obstacle = target?.obstacle;
@@ -452,6 +458,7 @@ function preview() {
   ghost.className = 'ghost';
   box(ghost,{...target.place,...size},target.cell.w,target.cell.h);
   if (ghost.parentNode !== target.shelf) target.shelf.append(ghost);
+  animateTurn(ghost,fromGhost,drag.direction);
 }
 
 let ignoreClick = false, shelfTap = null;
@@ -501,6 +508,7 @@ game.addEventListener('pointermove',event => {
     const diff = current-drag.angle;
     const delta = Math.atan2(Math.sin(diff),Math.cos(diff));
     if (Math.abs(delta) >= Math.PI*55/180) {
+      drag.direction = Math.sign(delta);
       drag.turned = !drag.turned;
       drag.angle += Math.sign(delta)*Math.PI/2;
       const {x,y} = drag.anchor;
@@ -562,17 +570,18 @@ game.addEventListener('click',event => {
   }
 });
 rotate.addEventListener('click',() => {
-  if (!selected || finished) return;
+  if (!selected || finished || drag) return;
+  const origin = turnOrigin(game.querySelector('.book[aria-pressed=true]'));
   const previous = state[selected];
   const turned = !previous.turned;
-  if (!previous.cell) return commit(selected,{turned});
+  if (!previous.cell) return commit(selected,{turned},origin);
   const cell = level.cells.find(item => item.id === previous.cell);
   const book = level.books.find(item => item.id === selected);
   const oldSize = dimensions(book,previous.turned);
   const newSize = dimensions(book,turned);
   const place = snap(level,state,selected,cell,previous.x+(oldSize.w-newSize.w)/2,
     previous.y+oldSize.h-newSize.h,turned);
-  if (place) commit(selected,place);
+  if (place) commit(selected,place,origin);
   else feedback('Для повороту тут бракує місця або опори.',true);
 });
 undo.addEventListener('click',() => {
@@ -593,29 +602,11 @@ restart.addEventListener('click',() => {
   feedback('');
   render();
 });
-const dialogue = byId('dialogue');
 next.addEventListener('click',() => {
-  if (index === levels.length-1 && !level.dialogue?.length) {
-    open(index);
-    byId('start').textContent = 'Зіграти ще раз';
-    home.showModal();
-    return;
-  }
-  if (!level.dialogue?.length) return open(index+1);
-  const lines = level.dialogue.map(line => {
-    const paragraph = document.createElement('p');
-    const speaker = document.createElement('strong');
-    speaker.textContent = line.speaker;
-    paragraph.append(speaker,' – '+line.text);
-    return paragraph;
-  });
-  byId('dialogue-lines').replaceChildren(...lines);
-  byId('dialogue-next').textContent = index < levels.length-1 ? 'До наступного рівня →' : 'До результату';
-  dialogue.showModal();
-});
-byId('dialogue-next').addEventListener('click',() => {
-  dialogue.close();
-  if (index < levels.length-1) open(index+1);
+  if (index < levels.length-1) return open(index+1);
+  open(index);
+  byId('start').textContent = 'Зіграти ще раз';
+  home.showModal();
 });
 selector.addEventListener('change',() => open(Number(selector.value)));
 

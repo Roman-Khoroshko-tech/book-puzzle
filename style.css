@@ -1,3 +1,4 @@
+@import "./decor.css";
 * { box-sizing: border-box; }
 :root {
   color-scheme: dark;
@@ -139,7 +140,7 @@ button.level-card {
 .level-card:disabled { background: #352540; opacity: .72; }
 .level-card:disabled small { filter: grayscale(1); font-size: 11px; }
 #rules h3 { margin: 1em 0 .3em; font-size: 1.05rem; color: var(--gold); }
-#rules p, #details, #dialogue-lines { font-size: .96rem; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+#rules p, #details { font-size: .96rem; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
 dialog p + p { margin-top: .5rem; }
 #result {
   text-align: center;
@@ -150,8 +151,6 @@ dialog p + p { margin-top: .5rem; }
   line-height: 1.45; letter-spacing: .08em; animation: appear .44s ease-out;
 }
 #details:not(:empty) { margin: .35rem 0 1rem; }
-#dialogue-next { margin-top: 1rem; }
-#dialogue { touch-action: pan-y; }
 
 /* Ігрова поверхня, розміри узгоджені з layout() */
 #viewport { height: 100%; display: grid; place-items: center; }
@@ -242,25 +241,9 @@ dialog p + p { margin-top: .5rem; }
 .book.related { outline: 1px solid #80fadd; outline-offset: -2px; }
 .decor {
   position: absolute; display: grid; place-items: center; overflow: hidden; pointer-events: none;
-  font-size: 7.5cqw; line-height: 1; border-radius: 4px;
+  font-size: 7.5cqw; line-height: 1;
   background: radial-gradient(ellipse at 50% 90%,#f2bf8930,#ffe2a20d 62%,transparent);
   text-shadow: 0 3px 4px #321a2a80;
-}
-.decor[data-icon="🪴"] { --picture: url("./assets/plant.svg"); font-size: 0; }
-.decor[data-icon="🧸"] { --picture: url("./assets/bear.svg"); font-size: 0; }
-.decor[data-icon="🤡"] { --picture: url("./assets/clown.svg"); font-size: 0; }
-.decor[data-icon="🪐"] { --picture: url("./assets/planet.svg"); font-size: 0; }
-.decor[data-icon="☕"] { --picture: url("./assets/mug.svg"); font-size: 0; }
-.decor[data-icon="🐚"] { --picture: url("./assets/shell.svg"); font-size: 0; }
-.decor[data-icon="🧭"] { --picture: url("./assets/compass.svg"); font-size: 0; }
-.decor[data-icon="🦉"] { --picture: url("./assets/owl.svg"); font-size: 0; }
-.decor[data-icon="🕯️"] { --picture: url("./assets/candle.svg"); font-size: 0; }
-.decor[data-icon="🐈"] { --picture: url("./assets/cat.svg"); font-size: 0; }
-.decor[data-icon="🌙"] { --picture: url("./assets/moon.svg"); font-size: 0; }
-.decor[data-icon="👑"] { --picture: url("./assets/crown.svg"); font-size: 0; }
-.decor::after {
-  content: ''; position: absolute; inset: 0; background: var(--picture,none) center bottom / contain no-repeat;
-  filter: drop-shadow(0 2px 1px #27142c77);
 }
 .decor.target { box-shadow: inset 0 0 0 1px #ffdd8799; }
 .decor.target::before { z-index: 1; content: '◆'; position: absolute; top: 2px; left: 3px; color: var(--gold); font-size: .73rem; }
@@ -278,7 +261,7 @@ dialog p + p { margin-top: .5rem; }
   background:
     linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0 / var(--step) var(--step),
     linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0 / var(--step) var(--step),
-    var(--picture,none) center bottom / contain no-repeat;
+    var(--picture,none) center / 100% 100% no-repeat;
   filter: none;
 }
 .book {
