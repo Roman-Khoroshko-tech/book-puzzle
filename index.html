@@ -31,6 +31,10 @@
           <stop stop-color="#cd8ae2"/>
           <stop offset="1" stop-color="#804598"/>
         </linearGradient>
+        <linearGradient id="knit" gradientUnits="userSpaceOnUse" x1="0" y1="39" x2="0" y2="68">
+          <stop stop-color="#bc7dd2"/>
+          <stop offset="1" stop-color="#9552ab"/>
+        </linearGradient>
         <path id="glint" d="M0 -10 Q1 -1 7 0 Q1 1 0 10 Q-1 1 -7 0 Q-1 -1 0 -10Z"/>
         <g id="novel" fill="none" stroke="#321e3e" stroke-width="1.7">
           <path d="M-15 18 H10 L17 11 V-18 H-13 Q-18 -18 -18 -12Z" fill="currentColor"/>
@@ -40,7 +44,7 @@
           <path d="M-16 -7 H-12 M-16 14 H-12 M-8 -8 H9 V16 H-8Z" stroke="#ffe4a1" stroke-width="1.2"/>
           <path d="M-13 -14.6 H13" stroke="#ce8c78" stroke-width=".7"/>
         </g>
-        <g id="spell">
+        <g id="spell" stroke="none">
           <ellipse cy="-21" rx="49" ry="55" fill="url(#aura)"/>
           <g stroke="#ffdc96" stroke-width="1.6">
             <path d="M-6 -5 C-42 -18 25 -19 27 -30 Q29 -36 16 -39 M-15 -24 Q-35 -33 -22 -45"/>
@@ -52,23 +56,23 @@
         </g>
         <g id="eye">
           <path d="M-9 0 Q-7 -9 1 -9 Q8 -8 9 -1 Q7 7 0 8 Q-7 7 -9 0Z" fill="#fff6f2" stroke="#663b4a" stroke-width="1.5"/>
-          <g class="gaze" stroke="none">
+        </g>
+        <g id="iris" stroke="none">
             <ellipse cy="-.7" rx="5.6" ry="7.1" fill="#4388a7"/>
             <ellipse cy="2" rx="4.2" ry="4.5" fill="#76c5d6"/>
             <ellipse cy="-1" rx="2.7" ry="4.8" fill="#1e3c58"/>
             <ellipse cx="-1.5" cy="-3.6" rx="1.8" ry="2.1" fill="white"/>
             <circle cx="2" cy="3" r="1" fill="#d7f7ff"/>
-          </g>
         </g>
         <path id="frames" d="M-29 4 L-23 3 M24 2 L29 .5 M-.5 4 Q1 1 3 3 M-23 5.3 a12 11.6 -7 1 1 24 0 a12 11.6 -7 1 1 -24 0 M1 4.2 a11 11.6 -7 1 1 22 0 a11 11.6 -7 1 1 -22 0"/>
         <g id="sleeve">
-          <path d="M12 35 Q19 29 31 39 L53 54 Q60 63 51 70 Q46 73 38 67 L13 53Z" fill="url(#jumper)"/>
+          <path d="M12 35 Q19 29 31 39 L53 54 Q60 63 51 70 Q46 73 38 67 L13 53Z" fill="url(#knit)"/>
           <path d="M25 56 Q40 69 48 68" stroke="#713f90" stroke-width="3"/>
         </g>
         <g id="wrist">
           <path fill="#ffccad" d="M71 58 L82 57 Q85 56 87 51 C88 48 92 48 91 52 L90 56 Q94 57 100 51 Q104 46 105 51 L102 55 L107 52 Q111 52 108 56 L104 59 L108 58 Q111 59 108 62 Q99 69 91 66 L74 70Z"/>
           <path d="M91 61 Q97 62 102 56" stroke="#cd846f" stroke-width="1.3"/>
-          <path fill="url(#jumper)" d="M49 53 Q60 57 78 55 L81 70 Q68 76 46 71 Q39 70 39 65" stroke="none"/>
+          <path fill="url(#knit)" d="M49 53 Q60 57 78 55 L81 70 Q68 76 46 71 Q39 70 39 65" stroke="none"/>
           <path d="M45 71 Q61 76 81 70 L78 55 Q60 57 51 53"/>
           <path d="M48 68 Q59 71 75 67" stroke="#713f90" stroke-width="3"/>
           <path fill="#ffb5ce" d="M74 55 L82 54 L85 70 L77 72Z"/>
@@ -85,7 +89,7 @@
         </g>
       </defs>
       <ellipse cx="210" cy="165" rx="188" ry="102" transform="rotate(-12 210 165)" stroke="#fac1fa80" stroke-dasharray="2 6" stroke-width="1.6"/>
-      <path d="M114 27 A18 18 0 1 0 134 49 Q111 53 114 27Z" fill="#ffdf99"/>
+      <path d="M132 23 A18 18 0 1 0 152 45 Q129 49 132 23Z" fill="#ffdf99"/>
       <g class="sparkles" fill="#ffdf99">
         <use href="#glint" transform="translate(27 166)"/>
         <use href="#glint" transform="translate(293 32) scale(1.2)"/>
@@ -153,6 +157,10 @@
               <g class="eyes">
                 <use href="#eye" x="-10.5" y="4"/>
                 <use href="#eye" x="12.1" y="3.1"/>
+                <g class="gaze">
+                  <use href="#iris" x="-10.5" y="4"/>
+                  <use href="#iris" x="12.1" y="3.1"/>
+                </g>
               </g>
               <path d="M-20 -9 L-13 -12 L-6 -11 M6 -11 L12 -13 L19 -12" stroke="#92624e" stroke-width="2"/>
               <path d="M1 10 L3.2 10.8" stroke="#c48872" stroke-width="1.4"/>
@@ -167,14 +175,14 @@
           </g>
         </g>
       </g>
-      <g transform="translate(85 83) rotate(-19) scale(1.33)" fill="#ffe4a1">
+      <g transform="translate(74 75) rotate(-19) scale(1.26)" fill="#ffe4a1">
         <g class="drift">
           <use href="#novel" color="#319f9b"/>
           <path d="M0 7 Q-6 6 -6 0 Q0 0 0 7 M0 4 Q0 -3 7 -4 Q6 3 0 4"/>
           <path d="M0 4 V11" stroke="#ffe4a1" stroke-width="1.5"/>
         </g>
       </g>
-      <g transform="translate(338 81) rotate(21) scale(1.38)" fill="#ffe4a1">
+      <g transform="translate(346 74) rotate(21) scale(1.29)" fill="#ffe4a1">
         <g class="drift opposite">
           <use href="#novel" color="#ab6cdb"/>
           <path d="M1 -3 A6.6 6.6 0 1 0 7 6 Q-1 7 1 -3Z"/>

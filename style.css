@@ -82,10 +82,12 @@ dialog[open]:not(#home) { animation: appear .22s ease-out; }
   content: ''; position: absolute; width: min(36vw,19dvh,200px); height: 5%; top: 91%;
   background: radial-gradient(closest-side,#100d2177,transparent); animation: shadow 4s ease-in-out infinite;
 }
-#ruska { position: absolute; user-select: none; width: min(100%,70dvh,690px); height: 100%; }
+#ruska {
+  position: absolute; user-select: none; width: min(100%,70dvh,690px); height: 100%;
+  --gesture: 5.6s; --delay: -2.8s;
+}
 .levitating { animation: levitate 4s ease-in-out infinite; }
 /* Точки обертання задані в локальних координатах малюнка. */
-#ruska { --gesture: 5.6s; --delay: -2.8s; }
 .upper-body { transform-origin: 0 78px; animation: balance var(--gesture) ease-in-out infinite; }
 .head-tilt { transform-origin: 0 24px; transform: rotate(-4deg); animation: look var(--gesture) ease-in-out infinite; }
 .hair-wave { transform-origin: 24px 5px; animation: flutter 4s ease-in-out -.5s infinite; }
@@ -363,7 +365,7 @@ dialog p + p { margin-top: .5rem; }
 }
 @keyframes twinkle { from { opacity: .45; } }
 @keyframes blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.06); } }
-@keyframes glance { 0%,45%,100% { transform: translateX(1.65px); } 51%,94% { transform: translateX(-1.65px); } }
+@keyframes glance { 0%,18%,81%,100% { transform: translateX(-1.9px); } 26%,72% { transform: translateX(1.9px); } }
 @keyframes shadow { 0%,100% { transform: scale(.84); opacity: .62; } 50% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
