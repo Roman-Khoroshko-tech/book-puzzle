@@ -23,6 +23,9 @@ async function check(browser) {
     await page.waitForSelector('#home[open]');
     const hero = page.locator('#ruska');
     assert.equal(await hero.locator('.drift').count(),4);
+    assert.equal(await hero.locator('use[href="#straight-leg"]').count(),2);
+    assert.equal(await hero.locator('use[href="#relaxed-arm"]').count(),2);
+    assert.equal(await hero.locator('#spell,#aura,.bent-knee').count(),0);
     assert.ok(await hero.evaluate(el=>{
       const frame=el.getBoundingClientRect();
       const animations=el.getAnimations({subtree:true});
@@ -31,16 +34,22 @@ async function check(browser) {
       const pieces=[...el.querySelectorAll('.drift,.levitating :is(path,ellipse,use)')];
       const inFrame=item=>{
         const r=item.getBoundingClientRect();
-        return r.width>0 && r.height>0 && r.left>=frame.left && r.top>=frame.top &&
+        // Вертикальний штрих на обкладинці має нульову геометричну ширину.
+        return (r.width>0 || r.height>0) && r.left>=frame.left && r.top>=frame.top &&
           r.right<=frame.right && r.bottom<=frame.bottom;
       };
-      // Спільний цикл левітації (4 с) та жестів (5,6 с) триває 28 с.
+      // За один повільний жест Руська двічі піднімається й опускається.
       for (const a of animations) a.pause();
-      for (let t=0;t<28000;t+=400) {
+      const angles=[];
+      for (let t=0;t<8000;t+=200) {
         for (const a of animations) a.currentTime=t;
         if (!pieces.every(inFrame)) return false;
+        const arm=new DOMMatrix(getComputedStyle(el.querySelector('.shoulder')).transform);
+        angles.push(Math.atan2(arm.b,arm.a)*180/Math.PI);
       }
-      return ['.shoulder','.forearm','.hair-wave','.head-tilt','.long-leg','.bent-knee']
+      const arc=Math.max(...angles)-Math.min(...angles);
+      if (arc<1 || arc>10) return false;
+      return ['.shoulder','.loose-hair','.head-tilt','.feet']
         .every(selector=>el.querySelector(selector).getAnimations().length>0);
     }),`Руська й книжки мають уміщатися в кадр ${width}×${height}`);
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -153,6 +162,8 @@ async function check(browser) {
     await page.selectOption('#phone',String(i));
     const frame = await (await page.locator('#test-frame').elementHandle()).contentFrame();
     await frame.waitForFunction(([w,h])=>innerWidth===w && innerHeight===h,[w,h]);
+    // Дочекаймося компонування шафи й сумки після спрацювання ResizeObserver.
+    await frame.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   }
   // Playwright's frame locator returns unscaled child coordinates for a transformed iframe.
   const outer = await page.locator('#test-frame').boundingBox();

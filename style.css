@@ -84,24 +84,21 @@ dialog[open]:not(#home) { animation: appear .22s ease-out; }
 }
 #ruska {
   position: absolute; user-select: none; width: min(100%,70dvh,690px); height: 100%;
-  --gesture: 5.6s; --delay: -2.8s;
+  --gesture: 8s; --delay: -4s;
 }
 .levitating { animation: levitate 4s ease-in-out infinite; }
 /* Точки обертання задані в локальних координатах малюнка. */
 .upper-body { transform-origin: 0 78px; animation: balance var(--gesture) ease-in-out infinite; }
 .head-tilt { transform-origin: 0 24px; transform: rotate(-4deg); animation: look var(--gesture) ease-in-out infinite; }
-.hair-wave { transform-origin: 24px 5px; animation: flutter 4s ease-in-out -.5s infinite; }
+.loose-hair { transform-origin: 0 0; animation: flutter 4s ease-in-out -.6s infinite; }
 .shoulder { transform-origin: 18px 41px; animation: reach var(--gesture) ease-in-out infinite; }
-.forearm { transform-origin: 47px 62px; animation: lift var(--gesture) ease-in-out infinite; }
 .delayed { animation-delay: var(--delay); }
-.long-leg { transform-origin: -12px 78px; animation: swing 4s ease-in-out -.4s infinite; }
-.trailing-leg { transform-origin: 11px 78px; animation: swing 4s ease-in-out -2.4s infinite; }
-.bent-knee { transform-origin: 7px 111px; animation: bend 4s ease-in-out -.8s infinite; }
+.feet { transform-origin: 0 78px; animation: swing 4s ease-in-out -.6s infinite; }
 .drift, .eyes { transform-box: fill-box; transform-origin: center; }
 .drift { animation: drift var(--gesture) ease-in-out infinite; }
 .drift.opposite { animation-delay: var(--delay); }
 .sparkles { animation: twinkle 1.8s ease-in-out infinite alternate; }
-.eyes { animation: blink var(--gesture) ease-in-out infinite; }
+.eyes { animation: blink 4s ease-in-out infinite; }
 .gaze { animation: glance var(--gesture) ease-in-out infinite; }
 #start, #next { min-width: 176px; }
 .options { display: flex; gap: 9px; justify-content: center; margin-top: 18px; }
@@ -351,21 +348,19 @@ dialog p + p { margin-top: .5rem; }
   #logo { font-size: 9dvh; }
 }
 @keyframes appear { from { opacity: 0; translate: 0 7px; } }
-@keyframes levitate { 0%,100% { transform: translateY(-9px); } 50% { transform: translateY(8px); } }
-@keyframes balance { 0%,100% { transform: rotate(2.5deg); } 50% { transform: rotate(-2.5deg); } }
-@keyframes look { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } }
-@keyframes flutter { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(9deg); } }
-@keyframes reach { 0%,100% { transform: rotate(-11deg); } 50% { transform: rotate(9deg); } }
-@keyframes lift { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(5deg); } }
-@keyframes swing { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
-@keyframes bend { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(9deg); } }
+@keyframes levitate { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(6px); } }
+@keyframes balance { 0%,100% { transform: rotate(1deg); } 50% { transform: rotate(-1deg); } }
+@keyframes look { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
+@keyframes flutter { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes reach { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(2deg); } }
+@keyframes swing { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 @keyframes drift {
-  0%,100% { transform: translate(4px,-16px) rotate(-9deg); }
-  50% { transform: translate(-3px,13px) rotate(8deg); }
+  0%,100% { transform: translate(2px,-8px) rotate(-5deg); }
+  50% { transform: translate(-2px,8px) rotate(5deg); }
 }
 @keyframes twinkle { from { opacity: .45; } }
 @keyframes blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.06); } }
-@keyframes glance { 0%,18%,81%,100% { transform: translateX(-1.9px); } 26%,72% { transform: translateX(1.9px); } }
+@keyframes glance { 0%,18%,81%,100% { transform: translateX(-1.3px); } 26%,72% { transform: translateX(1.3px); } }
 @keyframes shadow { 0%,100% { transform: scale(.84); opacity: .62; } 50% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

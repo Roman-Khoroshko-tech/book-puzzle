@@ -97,24 +97,21 @@ dialog[open]:not(#home) { animation: appear .22s ease-out; }
 }
 #ruska {
   position: absolute; user-select: none; width: min(100%,70dvh,690px); height: 100%;
-  --gesture: 5.6s; --delay: -2.8s;
+  --gesture: 8s; --delay: -4s;
 }
 .levitating { animation: levitate 4s ease-in-out infinite; }
 /* Точки обертання задані в локальних координатах малюнка. */
 .upper-body { transform-origin: 0 78px; animation: balance var(--gesture) ease-in-out infinite; }
 .head-tilt { transform-origin: 0 24px; transform: rotate(-4deg); animation: look var(--gesture) ease-in-out infinite; }
-.hair-wave { transform-origin: 24px 5px; animation: flutter 4s ease-in-out -.5s infinite; }
+.loose-hair { transform-origin: 0 0; animation: flutter 4s ease-in-out -.6s infinite; }
 .shoulder { transform-origin: 18px 41px; animation: reach var(--gesture) ease-in-out infinite; }
-.forearm { transform-origin: 47px 62px; animation: lift var(--gesture) ease-in-out infinite; }
 .delayed { animation-delay: var(--delay); }
-.long-leg { transform-origin: -12px 78px; animation: swing 4s ease-in-out -.4s infinite; }
-.trailing-leg { transform-origin: 11px 78px; animation: swing 4s ease-in-out -2.4s infinite; }
-.bent-knee { transform-origin: 7px 111px; animation: bend 4s ease-in-out -.8s infinite; }
+.feet { transform-origin: 0 78px; animation: swing 4s ease-in-out -.6s infinite; }
 .drift, .eyes { transform-box: fill-box; transform-origin: center; }
 .drift { animation: drift var(--gesture) ease-in-out infinite; }
 .drift.opposite { animation-delay: var(--delay); }
 .sparkles { animation: twinkle 1.8s ease-in-out infinite alternate; }
-.eyes { animation: blink var(--gesture) ease-in-out infinite; }
+.eyes { animation: blink 4s ease-in-out infinite; }
 .gaze { animation: glance var(--gesture) ease-in-out infinite; }
 #start, #next { min-width: 176px; }
 .options { display: flex; gap: 9px; justify-content: center; margin-top: 18px; }
@@ -364,21 +361,19 @@ dialog p + p { margin-top: .5rem; }
   #logo { font-size: 9dvh; }
 }
 @keyframes appear { from { opacity: 0; translate: 0 7px; } }
-@keyframes levitate { 0%,100% { transform: translateY(-9px); } 50% { transform: translateY(8px); } }
-@keyframes balance { 0%,100% { transform: rotate(2.5deg); } 50% { transform: rotate(-2.5deg); } }
-@keyframes look { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } }
-@keyframes flutter { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(9deg); } }
-@keyframes reach { 0%,100% { transform: rotate(-11deg); } 50% { transform: rotate(9deg); } }
-@keyframes lift { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(5deg); } }
-@keyframes swing { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
-@keyframes bend { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(9deg); } }
+@keyframes levitate { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(6px); } }
+@keyframes balance { 0%,100% { transform: rotate(1deg); } 50% { transform: rotate(-1deg); } }
+@keyframes look { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
+@keyframes flutter { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes reach { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(2deg); } }
+@keyframes swing { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 @keyframes drift {
-  0%,100% { transform: translate(4px,-16px) rotate(-9deg); }
-  50% { transform: translate(-3px,13px) rotate(8deg); }
+  0%,100% { transform: translate(2px,-8px) rotate(-5deg); }
+  50% { transform: translate(-2px,8px) rotate(5deg); }
 }
 @keyframes twinkle { from { opacity: .45; } }
 @keyframes blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.06); } }
-@keyframes glance { 0%,18%,81%,100% { transform: translateX(-1.9px); } 26%,72% { transform: translateX(1.9px); } }
+@keyframes glance { 0%,18%,81%,100% { transform: translateX(-1.3px); } 26%,72% { transform: translateX(1.3px); } }
 @keyframes shadow { 0%,100% { transform: scale(.84); opacity: .62; } 50% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -396,11 +391,6 @@ dialog p + p { margin-top: .5rem; }
     <svg id="ruska" role="img" aria-labelledby="ruska-title" viewBox="0 0 420 324" fill="none" stroke-linejoin="round" stroke-linecap="round">
       <title id="ruska-title">Руська левітує в повний зріст і телекінезом утримує чотири книжки навколо себе</title>
       <defs>
-        <radialGradient id="aura">
-          <stop stop-color="#fff6c9" stop-opacity=".8"/>
-          <stop offset=".38" stop-color="#ffbc91" stop-opacity=".28"/>
-          <stop offset="1" stop-color="#ea8bfd" stop-opacity="0"/>
-        </radialGradient>
         <linearGradient id="jumper" x2=".2" y2="1">
           <stop stop-color="#cd8ae2"/>
           <stop offset="1" stop-color="#804598"/>
@@ -418,16 +408,6 @@ dialog p + p { margin-top: .5rem; }
           <path d="M-16 -7 H-12 M-16 14 H-12 M-8 -8 H9 V16 H-8Z" stroke="#ffe4a1" stroke-width="1.2"/>
           <path d="M-13 -14.6 H13" stroke="#ce8c78" stroke-width=".7"/>
         </g>
-        <g id="spell" stroke="none">
-          <ellipse cy="-18" rx="44" ry="45" fill="url(#aura)"/>
-          <g stroke="#ffdc96" stroke-width="1.6">
-            <path d="M-6 -5 C-42 -18 25 -19 27 -30 Q29 -36 16 -39 M-15 -24 Q-35 -33 -22 -45"/>
-            <path d="M-26 -16 C-25 -5 25 -3 23 -15" opacity=".62"/>
-          </g>
-          <use href="#glint" transform="translate(1 -14) scale(.9)" fill="#fff9cb"/>
-          <circle cx="-12" cy="-28" r="2" fill="#fff9cb"/>
-          <circle cx="18" cy="-21" r="1.6" fill="#fff9cb"/>
-        </g>
         <g id="eye">
           <path d="M-9 0 Q-7 -9 1 -9 Q8 -8 9 -1 Q7 7 0 8 Q-7 7 -9 0Z" fill="#fff6f2" stroke="#663b4a" stroke-width="1.5"/>
         </g>
@@ -439,27 +419,22 @@ dialog p + p { margin-top: .5rem; }
             <circle cx="2" cy="3" r="1" fill="#d7f7ff"/>
         </g>
         <path id="frames" d="M-29 4 L-23 3 M24 2 L29 .5 M-.5 4 Q1 1 3 3 M-23 5.3 a12 11.6 -7 1 1 24 0 a12 11.6 -7 1 1 -24 0 M1 4.2 a11 11.6 -7 1 1 22 0 a11 11.6 -7 1 1 -22 0"/>
-        <g id="sleeve">
-          <path d="M12 35 Q19 29 31 39 L53 54 Q60 63 51 70 Q46 73 38 67 L13 53Z" fill="url(#knit)"/>
-          <path d="M25 56 Q40 69 48 68" stroke="#713f90" stroke-width="3"/>
-        </g>
-        <g id="wrist">
-          <path fill="#ffccad" d="M71 58 L82 57 Q85 56 87 51 C88 48 92 48 91 52 L90 56 Q94 57 100 51 Q104 46 105 51 L102 55 L107 52 Q111 52 108 56 L104 59 L108 58 Q111 59 108 62 Q99 69 91 66 L74 70Z"/>
-          <path d="M91 61 Q97 62 102 56" stroke="#cd846f" stroke-width="1.3"/>
-          <path fill="url(#knit)" d="M49 53 Q60 57 78 55 L81 70 Q68 76 46 71 Q39 70 39 65" stroke="none"/>
-          <path d="M45 71 Q61 76 81 70 L78 55 Q60 57 51 53"/>
-          <path d="M48 68 Q59 71 75 67" stroke="#713f90" stroke-width="3"/>
-          <path fill="#ffb5ce" d="M74 55 L82 54 L85 70 L77 72Z"/>
+        <g id="relaxed-arm">
+          <path d="M52 58 Q58 58 60 54 C63 51 65 53 64 56 L63 58 Q68 58 72 55 C77 52 79 57 76 61 Q70 69 57 68 L52 67Z" fill="#ffccad"/>
+          <path d="M68 62 Q74 60 76 57" stroke="#d78b78" stroke-width="1.2"/>
+          <path d="M14 34 Q22 29 30 40 Q40 54 56 55 L57 71 Q35 74 16 53Z" fill="url(#knit)"/>
+          <path d="M27 57 Q40 69 54 68" stroke="#78458d" stroke-width="3"/>
+          <path d="M51 55 L58 54 L61 70 L53 72Z" fill="#ffb5ce"/>
         </g>
         <g id="sock">
           <path d="M-7 -3 L7 -3 L8 6 Q7 12 12 17 C17 23 12 29 6 25 Q-6 17 -7 9Z" fill="#ffb5ce"/>
           <path d="M-5 5 L6 4 M-4 10 L6 9" stroke="#fff0cc" stroke-width="3"/>
           <path d="M4 21 L10 17" stroke="#df7caa"/>
         </g>
-        <g id="lock">
-          <path d="M22 -13 C44 4 30 29 66 19 Q62 27 53 29 Q63 31 72 26 C64 46 34 52 13 33Z" fill="#a06c4d"/>
-          <path d="M26 3 Q37 36 54 34 Q38 43 24 28Z" fill="#d4a77b" stroke="none"/>
-          <path d="M44 42 Q55 44 65 34" stroke="#73452f" stroke-width="1.6"/>
+        <g id="straight-leg">
+          <use href="#sock" transform="translate(12 140) scale(.94 .88)"/>
+          <path d="M-1 72 L20 72 Q24 100 19 141 H4 L0 98Z" fill="currentColor"/>
+          <path d="M16 93 Q18 110 15 126 M6 135 H17" stroke="#9991c5" stroke-width="2.8"/>
         </g>
       </defs>
       <ellipse cx="210" cy="165" rx="188" ry="102" transform="rotate(-12 210 165)" stroke="#fac1fa80" stroke-dasharray="2 6" stroke-width="1.6"/>
@@ -476,42 +451,19 @@ dialog p + p { margin-top: .5rem; }
       </g>
       <g class="levitating">
         <g transform="translate(210 76) scale(1.16)" stroke="#382536" stroke-width="2.4">
-          <!-- Кожна нога гойдається від стегна. Носки тягнуться вниз. -->
-          <g class="trailing-leg">
-            <g class="bent-knee">
-              <use href="#sock" transform="translate(27 136) rotate(-18)"/>
-              <path d="M-3 106 Q4 100 15 105 L35 133 L20 144 Q6 126 -2 118Z" fill="#484878"/>
-              <path d="M19 139 L32 130" stroke="#8477ad" stroke-width="3"/>
-            </g>
-            <path d="M-4 71 L19 72 Q24 81 17 112 Q14 121 5 120 Q-4 119 -5 111Z" fill="#484878"/>
-            <path d="M8 111 L14 110" stroke="#38375e"/>
-          </g>
-          <g class="long-leg">
-            <use href="#sock" transform="translate(-12 151) scale(-1 1) rotate(4)"/>
-            <path d="M-20 71 L3 73 Q6 89 -3 113 L-4 151 L-20 151 L-24 112 Q-26 92 -20 71Z" fill="#626298"/>
-            <path d="M-18 92 Q-21 110 -16 134 M-18 145 H-6" stroke="#9991c5" stroke-width="3"/>
-            <path d="M-4 110 L-10 113" stroke="#414276"/>
+          <g class="feet">
+            <use href="#straight-leg" color="#565589"/>
+            <use href="#straight-leg" transform="scale(-1 1)" color="#66659a"/>
           </g>
           <g class="upper-body">
-            <g transform="scale(-1 1)"><use href="#lock" class="hair-wave"/></g>
-            <use href="#lock" class="hair-wave delayed"/>
-            <!-- Світло, долоня й манжета разом рухаються навколо ліктя. -->
-            <g transform="scale(-1 1)">
-              <g class="shoulder">
-                <use href="#sleeve"/>
-                <g class="forearm">
-                  <use href="#spell" transform="translate(95 57) rotate(9)"/>
-                  <use href="#wrist"/>
-                </g>
-              </g>
+            <!-- Волосся спадає одним полотном за плечима. -->
+            <g class="loose-hair">
+              <path d="M-35 -12 C-38 17 -34 41 -41 64 Q-36 75 -21 72 Q-9 78 8 73 Q25 78 39 69 C46 49 35 24 34 -14 Q0 -44 -35 -12Z" fill="#a06c4d"/>
+              <path d="M-32 0 Q-28 22 -36 61 Q-26 50 -23 19 L23 17 Q29 35 35 62 Q37 39 31 2Z" fill="#d4a77b" stroke="none"/>
+              <path d="M-30 41 Q-30 61 -34 67 M30 39 Q38 59 33 69" stroke="#805037" stroke-width="1.7"/>
             </g>
-            <g class="shoulder delayed">
-              <use href="#sleeve"/>
-              <g class="forearm delayed">
-                <use href="#spell" transform="translate(95 57) rotate(9)"/>
-                <use href="#wrist"/>
-              </g>
-            </g>
+            <g transform="scale(-1 1)"><use href="#relaxed-arm" class="shoulder"/></g>
+            <use href="#relaxed-arm" class="shoulder delayed"/>
             <path d="M-9 22 H9 V39 H-9Z" fill="#df9981"/>
             <path d="M-23 47 Q-18 66 -26 79 Q-3 87 26 79 Q18 65 23 47 L24 35 L9 31 Q0 39 -9 31 L-24 35Z" fill="url(#jumper)" stroke="none"/>
             <path d="M-23 47 Q-18 66 -26 79 Q-3 87 26 79 Q18 65 23 47 M-25 35 L-9 31 Q0 39 9 31 L25 35"/>
@@ -520,43 +472,46 @@ dialog p + p { margin-top: .5rem; }
             <path d="M-12 54 Q-5 52 0 57 Q5 52 12 54 V64 Q6 63 0 67 Q-6 63 -12 64Z" fill="#ffe5a8" stroke="#68366e" stroke-width="1.5"/>
             <path d="M0 57 V66" stroke="#cb8a72" stroke-width="1.3"/>
             <use href="#glint" transform="translate(0 48) scale(.57)" fill="#ffdc8d" stroke="none"/>
-            <g class="head-tilt">
-              <path d="M-27 -16 C-23 -35 16 -36 25 -16 Q32 -3 25 15 Q20 28 3 30 Q-13 31 -23 19 Q-33 9 -27 -16Z" fill="#ffccad"/>
-              <g stroke="none">
-                <ellipse cx="-23.2" cy="8" rx="5.1" ry="7.4" fill="#df9981"/>
-                <ellipse cx="-23" cy="8" rx="3.3" ry="5.6" fill="#ffccad"/>
-                <ellipse cx="-15" cy="15" rx="5.8" ry="2.7" fill="#efa48f"/>
-                <ellipse cx="17" cy="14" rx="5.2" ry="2.5" fill="#efa48f"/>
-              </g>
-              <g class="eyes">
-                <use href="#eye" x="-10.5" y="4"/>
-                <use href="#eye" x="12.1" y="3.1"/>
-                <g class="gaze">
-                  <use href="#iris" x="-10.5" y="4"/>
-                  <use href="#iris" x="12.1" y="3.1"/>
+            <g transform="translate(0 -2) scale(1.08)">
+              <g class="head-tilt">
+                <path d="M-27 -16 C-23 -35 16 -36 25 -16 Q32 -3 25 15 Q20 28 3 30 Q-13 31 -23 19 Q-33 9 -27 -16Z" fill="#ffccad"/>
+                <g stroke="none">
+                  <ellipse cx="-23.2" cy="8" rx="5.1" ry="7.4" fill="#df9981"/>
+                  <ellipse cx="-23" cy="8" rx="3.3" ry="5.6" fill="#ffccad"/>
+                  <ellipse cx="-15" cy="15" rx="5.8" ry="2.7" fill="#efa48f"/>
+                  <ellipse cx="17" cy="14" rx="5.2" ry="2.5" fill="#efa48f"/>
                 </g>
+                <g class="eyes">
+                  <use href="#eye" x="-10.5" y="4"/>
+                  <use href="#eye" x="12.1" y="3.1"/>
+                  <g class="gaze">
+                    <use href="#iris" x="-10.5" y="4"/>
+                    <use href="#iris" x="12.1" y="3.1"/>
+                  </g>
+                </g>
+                <path d="M-20 -9 L-13 -12 L-6 -11 M6 -11 L12 -13 L19 -12" stroke="#92624e" stroke-width="2"/>
+                <path d="M1 10 L3.2 10.8" stroke="#c48872" stroke-width="1.4"/>
+                <path d="M-2 18 Q3 22 8 17" stroke="#9b505f" stroke-width="1.8"/>
+                <path d="M-31 12 C-41 -4 -37 -27 -24 -34 Q-6 -46 8 -36 C25 -40 35 -24 32 -6 Q28 2 26 13 Q26 -7 18 -16 Q10 -21 7 -29 Q2 -23 -7 -18 Q-14 -13 -21 -10 Q-22 3 -29 17Z" fill="#a06c4d"/>
+                <path d="M-33 -12 Q-29 -34 -8 -36 Q1 -37 5 -31 Q-8 -25 -18 -20 Q-24 -16 -27 -5Z" fill="#d4a77b" stroke="none"/>
+                <path d="M11 -33 Q26 -32 29 -17 Q31 -11 29 -6 Q27 -18 18 -24Z" fill="#c29068" stroke="none"/>
+                <path d="M-30 -12 L-24 -18 M-28 -9 L-22 -15" stroke="#ffbfd2" stroke-width="2.4"/>
+                <use href="#frames" stroke="#915763" stroke-width="3"/>
+                <use href="#frames" stroke="#f7c2cb" stroke-width="1.65"/>
+                <path d="M-20 2 L-17 -2 M5 1 L8 -3" stroke="white" stroke-width="1.2"/>
               </g>
-              <path d="M-20 -9 L-13 -12 L-6 -11 M6 -11 L12 -13 L19 -12" stroke="#92624e" stroke-width="2"/>
-              <path d="M1 10 L3.2 10.8" stroke="#c48872" stroke-width="1.4"/>
-              <path d="M-3 17 Q3 23 9 16" stroke="#9b505f" stroke-width="1.8"/>
-              <path d="M-31 12 C-41 -4 -37 -27 -24 -34 Q-6 -46 8 -36 C25 -40 35 -24 32 -6 Q28 2 26 13 Q26 -7 18 -16 Q10 -21 7 -29 Q2 -23 -7 -18 Q-14 -13 -21 -10 Q-22 3 -29 17Z" fill="#a06c4d"/>
-              <path d="M-33 -12 Q-29 -34 -8 -36 Q1 -37 5 -31 Q-8 -25 -18 -20 Q-24 -16 -27 -5Z" fill="#d4a77b" stroke="none"/>
-              <path d="M11 -33 Q26 -32 29 -17 Q31 -11 29 -6 Q27 -18 18 -24Z" fill="#c29068" stroke="none"/>
-              <use href="#frames" stroke="#915763" stroke-width="3"/>
-              <use href="#frames" stroke="#f7c2cb" stroke-width="1.65"/>
-              <path d="M-20 2 L-17 -2 M5 1 L8 -3" stroke="white" stroke-width="1.2"/>
             </g>
           </g>
         </g>
       </g>
-      <g transform="translate(74 75) rotate(-19) scale(1.26)" fill="#ffe4a1">
+      <g transform="translate(90 91) rotate(-19) scale(1.26)" fill="#ffe4a1">
         <g class="drift">
           <use href="#novel" color="#319f9b"/>
           <path d="M0 7 Q-6 6 -6 0 Q0 0 0 7 M0 4 Q0 -3 7 -4 Q6 3 0 4"/>
           <path d="M0 4 V11" stroke="#ffe4a1" stroke-width="1.5"/>
         </g>
       </g>
-      <g transform="translate(346 74) rotate(21) scale(1.29)" fill="#ffe4a1">
+      <g transform="translate(330 90) rotate(21) scale(1.29)" fill="#ffe4a1">
         <g class="drift opposite">
           <use href="#novel" color="#ab6cdb"/>
           <path d="M1 -3 A6.6 6.6 0 1 0 7 6 Q-1 7 1 -3Z"/>
