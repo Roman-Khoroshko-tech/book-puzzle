@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 44" fill="none" stroke-linejoin="round">
+  <path d="M4 44V30a10 10 0 0 1 20 0v14m62 0V30a10 10 0 0 1 20 0v14" fill="#4d2235" stroke="#39162a" stroke-width="2"/>
+  <defs><path id="loop" d="M14 36Q14 8 42 8h26q28 0 28 28"/></defs>
+  <use href="#loop" stroke="#381627" stroke-width="13"/>
+  <use href="#loop" stroke="#ca7653" stroke-width="9"/>
+  <use href="#loop" stroke="#ffcd91" stroke-dasharray="3 2" stroke-width="1.2"/>
+  <g id="stud">
+    <rect x="6" y="21" width="16" height="13" rx="4" stroke="#642d37" stroke-width="5"/>
+    <rect x="6" y="21" width="16" height="13" rx="4" stroke="#ffcd76" stroke-width="2.6"/>
+    <path d="M7 44V32q7-6 14 0v12" fill="#b4614c" stroke="#512039" stroke-width="2"/>
+    <circle cx="14" cy="37" r="3.2" fill="#ffd18a" stroke="#71313d"/>
+    <path d="M13 36h2" stroke="white" stroke-linecap="round"/>
+  </g>
+  <use href="#stud" x="82"/>
+</svg>

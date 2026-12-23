@@ -1,3 +1,5 @@
+import {drawCabinet} from './cabinet.mjs';
+import {bindCover} from './bindings.mjs';
 import {turnOrigin,animateTurn} from './motion.mjs';
 import {FIELD, layout, displaySizes, validate, dimensions, snap, overlap, rateArrangement, restorePlan} from './engine.mjs';
 import {progressKey,roundKey,newRound,moveBook,undoMove,restoreRound,readProgress,mergeProgress,bestResult,progressSummary,bonusTargets} from './session.mjs';
@@ -159,21 +161,18 @@ function piece(book,place,onShelf) {
   button.title = bookInfo(book);
   button.dataset.genre = book.genre ?? '';
   if (book.volume) button.dataset.volume = book.volume;
-  const label = document.createElement('span');
-  label.textContent = book.title;
-  button.append(label);
-  if (!onShelf && book.genre) {
-    const genre = document.createElement('small');
-    genre.textContent = book.genre;
-    button.append(genre);
-  }
+  bindCover(button,book);
   return button;
 }
+
+const furniture = document.createElement('canvas');
+furniture.setAttribute('aria-hidden','true');
+let paintedLevel, paintedStep;
 
 function render() {
   const screen = layout(byId('viewport').clientWidth,byId('viewport').clientHeight);
   if (workspace) {
-    screen.wide = false;
+    screen.desktop = screen.wide = false;
     screen.shortWide = false;
     screen.w = byId('viewport').clientWidth;
     screen.h = byId('viewport').clientHeight;
@@ -184,19 +183,31 @@ function render() {
     screen.shelfW = Math.floor(screen.w*.92);
     screen.shelfH = screen.h-screen.bag-screen.feedback-30;
   }
-  // In the editor the bag heading is 30 px instead of 44 px.
-  const {w:width,h:height,unit:step,trayUnit:bagStep} = displaySizes(level,
-    workspace ? {...screen,bag:screen.bag+14} : screen);
+  // Карниз і ніжки виступають за рамку. У редакторі заголовок сумки нижчий на 14 px.
+  const {w:width,h:height,unit:step,trayUnit:bagStep} = displaySizes(level,{
+    ...screen,shelfH:screen.shelfH-12,bag:screen.bag+(workspace?14:0)
+  });
   unit = step;
   trayUnit = bagStep;
+  // На широких екранах залишаємо разом невеликі набори, якщо вистачає місця.
+  if (screen.desktop && level.books.length<=6) {
+    const total = level.books.reduce((sum,b)=>sum+b.w,0);
+    trayUnit = Math.min(bagStep,(screen.w*.44-42-6*level.books.length)/total);
+  }
   for (const [key,value] of Object.entries(screen)) if (typeof value === 'number') game.style.setProperty('--'+key,value+'px');
+  game.classList.toggle('desktop',Boolean(screen.desktop));
   game.classList.toggle('wide',Boolean(screen.wide));
   game.classList.toggle('short-wide',Boolean(screen.shortWide));
   cabinet.style.setProperty('--step',unit+'px');
   cabinet.style.borderWidth = FIELD.frame+'px';
   cabinet.style.width = width*unit+2*FIELD.frame+'px';
   cabinet.style.height = height*unit+2*FIELD.frame+'px';
-  cabinet.replaceChildren();
+  if (paintedLevel !== level || paintedStep !== unit) {
+    drawCabinet(furniture,level,width,height,unit);
+    paintedLevel = level;
+    paintedStep = unit;
+  }
+  cabinet.replaceChildren(furniture);
   for (const cell of level.cells) {
     const shelf = document.createElement('div');
     shelf.className = 'shelf';
@@ -444,6 +455,7 @@ function preview() {
   animateTurn(floating,fromBook,drag.direction);
   const under = document.elementFromPoint(point.x,point.y);
   const target = targetAt(id,under,point.x,point.y,anchor,turned);
+  floating.classList.toggle('valid',Boolean(target?.place));
   const obstacle = target?.obstacle;
   if (drag.obstacle !== obstacle || drag.shownTurn !== turned) {
     drag.obstacle?.classList.remove('blocked');

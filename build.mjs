@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {validate} from './engine.mjs';
 
@@ -45,9 +46,14 @@ function inlineAssets(source) {
   });
 }
 function page(template,name,extra='') {
-  const css = '<style>\n'+inlineAssets(insert(read(name==='app'?'style.css':'editor.css'),'@import "./decor.css";',read('decor.css')))+'\n</style>';
-  const withStyles = insert(inlineAssets(template),
-    '<link rel="stylesheet" href="./'+(name==='app'?'style':'editor')+'.css">',css);
+  let withStyles = inlineAssets(template);
+  const sheets = name==='app' ? ['style','ambience','bindings','controls'] : ['editor'];
+  for (const sheet of sheets) {
+    let source = read(sheet+'.css');
+    if (sheet==='style' || sheet==='editor') source = insert(source,'@import "./decor.css";',read('decor.css'));
+    withStyles = insert(withStyles,'<link rel="stylesheet" href="./'+sheet+'.css">',
+      '<style>\n'+inlineAssets(source)+'\n</style>');
+  }
   return insert(withStyles,'<script type="module" src="./'+name+'.mjs"></script>',
     extra+'<script type="module">\n'+bundle(name+'.mjs')+'\n</script>');
 }
@@ -63,7 +69,26 @@ for (const [name,content] of [['play.html',html],['editor.html',editor]]) {
   } else writeFileSync(url(name),content);
 }
 if (process.argv.includes('--pages')) {
-  mkdirSync(url('_site/'),{recursive:true});
-  writeFileSync(url('_site/index.html'),html);
+  // Мобільне встановлення доступне тільки на сайті. Файли гри й редактора автономні.
+  const head = `<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./assets/icon-180.png" sizes="180x180">`;
+  const site = insert(html.replace(/<link rel="apple-touch-icon" [^>]+>/,head),
+    '</body>','<script type="module">\n'+read('install.mjs')+'\n</script>\n</body>');
+  const files = {'index.html':site,'manifest.webmanifest':read('manifest.webmanifest')};
+  for (const size of [180,192,512]) {
+    const path = 'assets/icon-'+size+'.png';
+    files[path] = readFileSync(url(path));
+  }
+  mkdirSync(url('_site/assets/'),{recursive:true});
+  const checksums = {};
+  for (const [path,content] of Object.entries(files)) {
+    checksums[path] = 'sha256-'+createHash('sha256').update(content).digest('base64');
+    writeFileSync(url('_site/'+path),content);
+  }
+  const version = createHash('sha256').update(JSON.stringify(checksums)).digest('hex');
+  const worker = insert(read('sw.js'),'/* PRECACHE */ {}',JSON.stringify(checksums));
+  writeFileSync(url('_site/sw.js'),insert(worker,'/* VERSION */',version));
   writeFileSync(url('_site/.nojekyll'),'');
 }

@@ -11,6 +11,7 @@ test('Autonomous builds contain the current campaign and inline modules',() => {
   for (const file of ['editor.html','play.html']) {
     const html = read(file);
     assert.deepEqual(JSON.parse(html.match(/id="(?:editor-levels|level-data)">([\s\S]*?)<\/script>/)[1]),pack);
+    assert.doesNotMatch(html,/rel="manifest"|serviceWorker\.register/);
     assert.doesNotMatch(html,/<script[^>]+ src=|^import /m);
     assert.ok(html.includes(read('engine.mjs').replace(/^export /gm,'')));
     assert.ok(html.includes(read(file==='play.html'?'app.mjs':'editor.mjs').replace(/^import[^\n]*\n/gm,'')));

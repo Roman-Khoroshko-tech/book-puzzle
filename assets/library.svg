@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 900" preserveAspectRatio="xMidYMid slice">
+  <title>Нічна бібліотека з вікном на дахи міста</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#15112e"/>
+      <stop offset=".48" stop-color="#35295e"/>
+      <stop offset=".8" stop-color="#885586"/>
+      <stop offset="1" stop-color="#f29690"/>
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#201629"/>
+      <stop offset=".5" stop-color="#593046"/>
+      <stop offset="1" stop-color="#311c3a"/>
+    </linearGradient>
+    <radialGradient id="warm">
+      <stop stop-color="#ffeca6" stop-opacity=".9"/>
+      <stop offset=".2" stop-color="#ffb967" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#ff855c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette">
+      <stop offset=".33" stop-color="#100d21" stop-opacity="0"/>
+      <stop offset=".84" stop-color="#100d21" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#100d21" stop-opacity=".72"/>
+    </radialGradient>
+    <path id="arch" d="M573 695V341a327 327 0 0 1 654 0v354Z"/>
+    <clipPath id="glass"><use href="#arch"/></clipPath>
+    <path id="star" d="M0-12Q1 0 8 0Q1 0 0 12Q-1 0-8 0Q-1 0 0-12" fill="#ffe6a1"/>
+    <pattern id="stars" width="231" height="197" patternUnits="userSpaceOnUse">
+      <g fill="#fff3c5">
+        <circle cx="30" cy="63" r="1.6"/><circle cx="68" cy="14" r="1.1"/>
+        <circle cx="136" cy="68" r="1.2"/><circle cx="118" cy="169" r="1"/>
+        <circle cx="40" cy="155" r="1.4"/><circle cx="190" cy="134" r="1.6"/>
+        <circle cx="153" cy="43" r=".8"/><circle cx="204" cy="77" r=".8"/>
+      </g>
+    </pattern>
+    <g id="house">
+      <path fill="currentColor" d="M0 65V-92h-6l40-39 15 13v-10h10v20l14 16h-6V65Z"/>
+      <path d="M0-91l34-37 33 36H0" fill="#281f49" opacity=".52"/>
+      <path d="M34-110v10m-18 19v17m34-17v17M16-46v18m17-18v18" fill="none" stroke="#ffcc87" stroke-width="8" opacity=".77"/>
+    </g>
+    <g id="book" stroke="#1a142d" stroke-width="2">
+      <rect x="0" y="-129" width="32" height="129" rx="4" fill="currentColor"/>
+      <path d="M4-126v123" stroke="#fff" opacity=".13"/>
+      <path d="M4-118h24m-24 5h24M4-18h24m-24 6h24M16-94l7 12-7 12-7-12Z" fill="none" stroke="#f5bb86" opacity=".63"/>
+      <path d="M25-128V0" stroke-width="8" opacity=".23"/>
+    </g>
+    <g id="books">
+      <use href="#book" color="#7a455c"/>
+      <use href="#book" color="#946153" transform="translate(32) scale(.73 .87)"/>
+      <use href="#book" color="#477083" transform="translate(55) scale(1.22 1.13)"/>
+      <use href="#book" color="#735787" transform="translate(94) scale(1 1.07)"/>
+      <use href="#book" color="#995572" transform="translate(126) scale(1 1.07)"/>
+      <use href="#book" color="#466877" transform="translate(206) rotate(-20) scale(1.2 1.05)"/>
+    </g>
+    <g id="stack">
+      <use href="#book" color="#775799" transform="translate(0 -30) rotate(90) scale(.96 1.18)"/>
+      <use href="#book" color="#a96162" transform="translate(12 -56) rotate(90) scale(.84 1.1)"/>
+    </g>
+    <g id="row">
+      <path fill="#22142f" d="M0 0h510v23H0Z"/>
+      <path fill="#4d2e45" stroke="#1d1128" stroke-width="3" d="M-30 0h548v23H-30Z"/>
+      <path fill="none" stroke="#966061" stroke-width="3" d="M-27 4h527"/>
+    </g>
+    <g id="case">
+      <rect width="548" height="900" fill="#21142c"/>
+      <use href="#books" x="17" y="110"/>
+      <use href="#books" transform="translate(261 110) scale(.94)"/>
+      <use href="#row" x="20" y="110"/>
+      <use href="#stack" transform="translate(68 300) scale(1.34)"/>
+      <use href="#stack" transform="translate(89 225) scale(1.16)"/>
+      <use href="#books" transform="translate(508 300) scale(-.95 1.06)"/>
+      <use href="#row" transform="translate(514 300) scale(-1 1.1)"/>
+      <use href="#books" x="17" y="490"/>
+      <use href="#stack" transform="translate(285 490) scale(1.4)"/>
+      <use href="#stack" transform="translate(301 412) scale(1.23)"/>
+      <use href="#row" x="20" y="490"/>
+      <use href="#books" transform="translate(260 680) scale(-.94 .91)"/>
+      <use href="#books" transform="translate(506 680) scale(-.94 1.08)"/>
+      <use href="#row" transform="translate(514 680) scale(-1 .85)"/>
+      <use href="#row" x="20" y="865"/>
+      <path fill="url(#wood)" stroke="#20132b" stroke-width="3" d="M510 0h47v900h-47Z"/>
+      <path stroke="#ad6862" stroke-width="4" d="M550 0v900M517 0v900"/>
+      <path stroke="#ffcf8e" stroke-width="2" d="M555 0v900" opacity=".55"/>
+    </g>
+    <g id="ivy">
+      <path d="M0 0Q-18 40 0 100T-12 220" stroke="#62858f" stroke-width="4" fill="none"/>
+      <g fill="#508084" stroke="#242344" stroke-width="2">
+        <path id="leaf" d="M0 0Q22-12 36 34Q-3 29 0 0Z"/>
+        <use href="#leaf" transform="translate(-7 20) scale(-1.25 1.25)"/>
+        <use href="#leaf" transform="translate(-6 50) rotate(-20) scale(1.3)"/>
+        <use href="#leaf" transform="translate(-2 80) scale(-1 1)"/>
+        <use href="#leaf" transform="translate(2 110) scale(.9)"/>
+        <use href="#leaf" transform="translate(6 130) scale(-.78 .87)"/>
+        <use href="#leaf" transform="translate(4 170) scale(.7)"/>
+        <use href="#leaf" transform="translate(-6 202) scale(-.67 .73)"/>
+      </g>
+    </g>
+    <g id="candle">
+      <circle r="143" fill="url(#warm)"/>
+      <path d="M-17 16h34V90h-34Z" fill="#e89a76" stroke="#572942" stroke-width="3"/>
+      <path d="M-17 16Q-5 10 17 16v15q-5 6-6-2Q8 22 2 42q-6 10-9-7t-10 1Z" fill="#ffe2a4"/>
+      <path d="M0 17V2" stroke="#482439" stroke-width="3"/>
+      <path d="M0 7Q-13 0 2-26Q15 2 0 7" fill="#fff3ba"/>
+      <path d="M-32 87h64l-12 10h-40Z" fill="#bf855c" stroke="#4d2741" stroke-width="3"/>
+    </g>
+  </defs>
+  <rect width="1800" height="900" fill="#291a35"/>
+  <use href="#case"/><use href="#case" transform="translate(1800) scale(-1 1)"/>
+  <use href="#arch" fill="url(#sky)" stroke="#130d24" stroke-width="16"/>
+  <g clip-path="url(#glass)">
+    <rect x="565" width="670" height="580" fill="url(#stars)" opacity=".5"/>
+    <g opacity=".48" fill="#c889ab">
+      <path d="M565 387q44-55 92-27 9-4 21 6t76 11q-54 10-189 10m561 28q34-8 72-8 28-30 66-18v26Z"/>
+      <path d="M540 464q66-10 121-10 30-35 79-6 42-6 107 16m143 8q77-9 118-8 14-18 33-10 23-45 116-25v43Z"/>
+    </g>
+    <path d="M560 680V513l49 3 24-39 22 33h17v33h59v-25l12-35 9 34v34h28v-26h21v-11l29-19 26 16v10h30v-17l15-19 17 19v15h20v-32h14v19h68v-25q0-18 13-26l5-24 4 24q14 8 14 26v19h48v-30l18-27 21 27v30h20v-16h92v192" fill="#614474"/>
+    <g color="#422f5d">
+      <use href="#house" transform="translate(596 680) scale(1.2 1.5)"/>
+      <use href="#house" transform="translate(680 680) scale(.8 1.23)"/>
+      <use href="#house" x="740" y="680"/>
+      <use href="#house" transform="translate(860 680) scale(1.5 1.07)"/>
+      <use href="#house" x="1060" y="655"/>
+      <use href="#house" transform="translate(1140 680) scale(1.3 1.46)"/>
+    </g>
+    <path d="M571 662H1229V697H571Z" fill="#332548"/>
+    <g color="#231d3c">
+      <use href="#house" transform="translate(549 714) scale(1.9 1.3)"/>
+      <use href="#house" x="710" y="724"/>
+      <use href="#house" x="785" y="735"/>
+      <use href="#house" x="970" y="701"/>
+      <use href="#house" transform="translate(1050 725) scale(1.6 1.24)"/>
+      <use href="#house" transform="translate(1173 745) scale(1.5 1.4)"/>
+    </g>
+    <g stroke="#30203f" stroke-width="9" fill="none">
+      <path d="M621 694V348a279 279 0 0 1 558 0v346M572 345h49m558 0h50"/>
+    </g>
+    <path d="M593 689V343a307 307 0 0 1 614 0v346" fill="none" stroke="#f8c69d" stroke-width="2" opacity=".42"/>
+  </g>
+  <use href="#arch" fill="none" stroke="#b97b74" stroke-width="4"/>
+  <use href="#ivy" x="567" y="-22"/><use href="#ivy" transform="translate(509 -6) scale(.8 1.4)"/>
+  <use href="#ivy" transform="translate(1249 -7) scale(-1.2 1.4)"/><use href="#ivy" x="1324" y="-21"/>
+  <g stroke="#f5b88f" stroke-width="2" fill="none" opacity=".72">
+    <path d="M406-10Q525 355 686 95M1114 95q140 269 285-105M640 157V236M551 203V318M1177 183V277M1299 172V321"/>
+  </g>
+  <g fill="#ffdb99">
+    <use href="#star" transform="translate(640 236) scale(1.4)"/>
+    <use href="#star" transform="translate(551 318) scale(2)"/>
+    <use href="#star" transform="translate(1177 277) scale(1.7)"/>
+    <use href="#star" transform="translate(1299 321) scale(1.6)"/>
+    <circle cx="640" cy="210" r="4"/><circle cx="551" cy="281" r="5"/>
+    <circle cx="1177" cy="240" r="4"/><circle cx="1299" cy="290" r="4"/>
+  </g>
+  <path fill="#21172f" d="M0 688h1800v212H0Z"/>
+  <path fill="#513049" d="M0 688h1800v81H0Z"/>
+  <path fill="none" stroke="#a86366" stroke-width="4" d="M0 690h1800M0 756h1800"/>
+  <use href="#stack" transform="translate(389 747) scale(1.5)"/>
+  <use href="#stack" transform="translate(408 664) scale(1.4)"/>
+  <use href="#stack" transform="translate(1408 747) scale(-1.6 1.5)"/>
+  <use href="#candle" x="555" y="489"/>
+  <use href="#candle" transform="translate(1201 594) scale(.72)"/>
+  <use href="#candle" transform="translate(1265 541) scale(1.26)"/>
+  <use href="#ivy" transform="translate(1473 687) rotate(27)"/>
+  <use href="#ivy" transform="translate(357 681) rotate(-20)"/>
+  <rect width="1800" height="900" fill="url(#vignette)"/>
+</svg>

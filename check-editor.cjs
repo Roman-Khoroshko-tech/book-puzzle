@@ -90,14 +90,14 @@ async function check(browser) {
   const checkPlant = async el => {
     const style = getComputedStyle(el,'::after');
     const image = new Image();
-    image.src = style.backgroundImage.slice(5,-2);
+    image.src = style.backgroundImage.match(/^url\("([^"]+)"\)/)[1];
     await image.decode();
     const rect = el.getBoundingClientRect();
-    return [style.backgroundSize,Math.abs(rect.width/5-rect.height/7)<.02];
+    return [style.backgroundSize.split(',')[0],Math.abs(rect.width/5-rect.height/7)<.02];
   };
-  assert.deepEqual(await workspace.locator('.decor').evaluate(checkPlant),['100% 100%',true]);
+  assert.deepEqual(await workspace.locator('.decor').evaluate(checkPlant),['contain',true]);
   await click('design');
-  assert.deepEqual(await page.locator('#grid .decor').evaluate(checkPlant),['100% 100%',true]);
+  assert.deepEqual(await page.locator('#grid .decor').evaluate(checkPlant),['contain',true]);
   await click('arrange');
   for (const width of [320,360,768,1366]) {
     await page.setViewportSize({width,height:720});

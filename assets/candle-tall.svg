@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 .25 100 246.75" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="cream" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffbea"/>
+    <stop offset="33%" stop-color="#ffe1ad"/>
+    <stop offset="67%" stop-color="#e89b68"/>
+    <stop offset="100%" stop-color="#a75846"/>
+  </radialGradient>
+  <linearGradient id="wax">
+    <stop offset="0%" stop-color="#da8845"/>
+    <stop offset="25%" stop-color="#ffe8a1"/>
+    <stop offset="50%" stop-color="#fff3c2"/>
+    <stop offset="75%" stop-color="#f1b165"/>
+    <stop offset="100%" stop-color="#b75837"/>
+  </linearGradient>
+  <linearGradient id="fire" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ff722c"/>
+    <stop offset="50%" stop-color="#ffb52b"/>
+    <stop offset="100%" stop-color="#ffffac"/>
+  </linearGradient>
+</defs>
+<g transform="translate(0 53)">
+<ellipse cx="50" cy="184" rx="49" ry="10" fill="url(#bronze)"/>
+<ellipse cx="50" cy="179" rx="50" ry="11" fill="url(#brass)"/>
+<ellipse cx="50" cy="179" rx="41" ry="7" fill="#6c2726"/>
+<path d="M30 177Q50 163 35 146H65Q50 163 70 177Q50 184 30 177" fill="url(#brass)"/>
+<path d="M9 134Q17 155 50 155T91 134Z" fill="url(#bronze)"/>
+<ellipse cx="50" cy="134" rx="41" ry="8" fill="#ffe290"/>
+<ellipse cx="50" cy="134" rx="37" ry="6" fill="#8c4729"/>
+</g>
+<path d="M22 62Q49 54 78 62V187Q50 196 22 187Z" fill="url(#wax)"/>
+<path d="M22 62Q49 52 78 62V89Q71 98 69 79Q67 70 61 79V105Q54 117 52 101V84Q51 75 43 81Q35 88 33 76Q30 73 29 92Q26 99 22 93Z" fill="url(#cream)"/>
+<ellipse cx="50" cy="62" rx="28" ry="7" fill="#fff6c2"/>
+<ellipse cx="50" cy="62" rx="17" ry="4" fill="#fabe55"/>
+<path d="M50 62L48 45" stroke="#66302f" stroke-width="5"/>
+<path d="M50 53C22 51 39 19 56 0C52 19 86 47 50 53" fill="url(#fire)"/>
+<path d="M49 49Q36 45 51 21Q66 43 49 49" fill="#ffffdd"/>
+</svg>

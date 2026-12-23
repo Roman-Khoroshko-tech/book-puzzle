@@ -1,8 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="3.3 4 42.25 54" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M27 50Q43 55 42 36" stroke="#f5b56e" stroke-width="7" fill="none"/>
-<ellipse cx="21" cy="41" rx="13" ry="16" fill="#e5915a"/>
-<path d="M6 18L5 5L17 12H25L37 5L36 18Q43 35 21 35Q-1 35 6 18Z" fill="#ffbf77"/>
-<path d="M12 24Q14 20 16 24M26 24Q28 20 30 24M20 27H22M21 44V54" fill="none"/>
-<path d="M8 35Q18 40 34 35" stroke="#de4971" stroke-width="4"/>
-<circle cx="21" cy="39" r="3" fill="#feeaa8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 0 94.25 151" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="cream" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffbea"/>
+    <stop offset="33%" stop-color="#ffe1ad"/>
+    <stop offset="67%" stop-color="#e89b68"/>
+    <stop offset="100%" stop-color="#a75846"/>
+  </radialGradient>
+  <radialGradient id="ruby" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fff0d9"/>
+    <stop offset="33%" stop-color="#ff7466"/>
+    <stop offset="67%" stop-color="#bd2544"/>
+    <stop offset="100%" stop-color="#691334"/>
+  </radialGradient>
+  <radialGradient id="fur" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#ffe4a6"/>
+    <stop offset="33%" stop-color="#fdae52"/>
+    <stop offset="67%" stop-color="#e77a34"/>
+    <stop offset="100%" stop-color="#9d3929"/>
+  </radialGradient>
+</defs>
+<path d="M67 140Q104 131 89 88Q79 79 84 109Q86 124 62 124Z" fill="url(#fur)"/>
+<path d="M83 99L95 95M84 112L97 113M79 124L92 130" stroke="#9a422b" stroke-width="5" fill="none"/>
+<path d="M21 72Q-11 152 29 148L66 147Q87 132 63 64Z" fill="url(#fur)"/>
+<ellipse cx="43" cy="104" rx="21" ry="33" fill="url(#cream)"/>
+<g id="leg">
+  <path d="M20 103L19 139Q10 154 38 149Q41 113 36 103" fill="url(#fur)"/>
+  <ellipse cx="28" cy="143" rx="14" ry="8" fill="url(#cream)"/>
+</g>
+<use href="#leg" x="30"/>
+<path d="M6 38Q2 16 7 0L30 15Q45 10 58 15L82 0Q86 13 81 37C103 96-14 97 6 38" fill="url(#fur)"/>
+<path d="M12 28L11 9L25 19M65 19L78 9L76 28" fill="#e9836c"/>
+<path d="M27 16L38 30L35 14M41 13L46 34L51 13M56 15L55 29L64 14M3 46L16 52L3 54M85 46L70 52L84 54" fill="#b64724"/>
+<path d="M18 46Q25 36 32 46M55 46Q62 36 69 46" fill="none" stroke="#432432" stroke-width="4.6" stroke-linecap="round"/>
+<ellipse cx="43" cy="60" rx="21" ry="13" fill="url(#cream)"/>
+<path d="M37 54Q43 51 49 54L43 60" fill="#75343a"/>
+<path d="M35 62Q39 66 43 60Q48 66 51 62" fill="none" stroke="#623136" stroke-width="2.2"/>
+<path d="M17 74Q41 84 69 74L67 84Q42 93 18 83Z" fill="url(#ruby)"/>
+<circle cx="43" cy="90" r="9" fill="url(#gold)"/>
+<path d="M36 91H50M43 91V98" stroke="#a0491b" stroke-width="2"/>
 </svg>

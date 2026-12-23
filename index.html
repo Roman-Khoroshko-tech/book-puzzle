@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100d21">
-<meta name="application-name" content="Ще одну книжечку! 1.0">
+<meta name="application-name" content="Ще одну книжку!">
 <meta name="description" content="Допоможи Русьці розставити книжки на полицях. 50 затишних головоломок про жанри, серії та маленькі знахідки.">
-<meta name="apple-mobile-web-app-title" content="Ще одну книжечку!">
-<title>Ще одну книжечку! • Головоломка з Руською</title>
+<meta name="apple-mobile-web-app-title" content="Ще одну книжку!">
+<title>Ще одну книжку!</title>
 <link rel="icon" href="./assets/favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="./assets/icon-180.png" sizes="180x180">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./ambience.css">
+<link rel="stylesheet" href="./bindings.css">
+<link rel="stylesheet" href="./controls.css">
 </head>
 <body>
 <dialog id="home" aria-labelledby="logo">
   <header>
-    <h1 id="logo">Ще одну <span>книжечку!</span></h1>
+    <h1 id="logo">Ще одну <span>книжку!</span></h1>
     <p id="progress"></p>
   </header>
   <div class="reader">
@@ -199,7 +202,6 @@
 <main id="game">
   <header class="masthead">
     <button id="home-button" aria-label="Головне меню"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v12h5v-7h4v7h5V9"/></svg></button>
-    <span class="brand">Ще одну книжечку!</span>
     <span id="best"></span>
     <select id="levels" aria-label="Вибір рівня"></select>
   </header>
@@ -220,9 +222,9 @@
     </div>
     <div id="tray"></div>
     <div class="actions">
-      <button id="rotate" disabled>↻ Повернути</button>
-      <button id="undo" disabled>↶ Скасувати</button>
-      <button id="restart">⟲ Заново</button>
+      <button id="rotate" disabled>Повернути</button>
+      <button id="undo" disabled>Скасувати</button>
+      <button id="restart">Заново</button>
     </div>
     <p class="tip">Перетягни книгу або вибери її й торкнися полиці.</p>
   </section>

@@ -41,7 +41,7 @@ section { background: #fffaf7; border: 1px solid var(--line); padding: .9rem; bo
 #grid-wrap { overflow: hidden; padding: .5rem; border-radius: .55rem; background: #eee1cf; }
 #grid { margin: auto; outline: 2px solid var(--accent); overflow: hidden; position: relative; background-color: #f9eee0; background-image: linear-gradient(to right,#69492b2e 1px,transparent 1px),linear-gradient(to bottom,#69492b2e 1px,transparent 1px); }
 .grid-object { position: absolute; display: grid; place-items: center; overflow: hidden; border: 1px solid #8c5c33; background: #c9935380; pointer-events: none; font-size: .8rem; }
-.grid-object.decor { background: #8eb39ca8; border: none; box-shadow: inset 0 0 0 1px #51765d; }
+.grid-object.decor { background: var(--niche),#714149bb; border: none; box-shadow: var(--rim); }
 .grid-object.active { outline: 2px solid #22684d; outline-offset: -2px; z-index: 1; }
 .card { border: 1px solid var(--line); border-radius: .55rem; margin: .6rem 0; padding: .55rem; }
 .card[data-active="true"] { border-color: var(--accent); }

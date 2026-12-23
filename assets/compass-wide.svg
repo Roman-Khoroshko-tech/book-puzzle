@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 106" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="blue" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#72c9c9"/>
+    <stop offset="33%" stop-color="#31637a"/>
+    <stop offset="67%" stop-color="#1a304c"/>
+    <stop offset="100%" stop-color="#151d39"/>
+  </radialGradient>
+</defs>
+<path d="M2 47L13 42L24 88H108L119 42L130 47L120 97H12Z" fill="url(#bronze)"/>
+<rect y="94" width="132" height="12" rx="5" fill="url(#brass)"/>
+<rect y="42" width="132" height="13" rx="5" fill="url(#brass)"/>
+<g transform="translate(16 0)"><circle cx="50" cy="50" r="50" fill="url(#bronze)"/>
+<circle cx="50" cy="48" r="48" fill="url(#brass)"/>
+<circle cx="50" cy="48" r="42" fill="#833b28"/>
+<circle cx="50" cy="48" r="39" fill="url(#blue)"/>
+<circle cx="50" cy="48" r="34" fill="none" stroke="#ffd58a" stroke-width="4" stroke-dasharray="2 6.9"/>
+<path d="M50 12V84M14 48H86" fill="none" stroke="#ffe8a6" stroke-width="3"/>
+<path d="M50 21L56 41L77 48L56 54L50 76L44 54L23 48L44 41Z" fill="#e7bb73"/>
+<g transform="rotate(34 50 48)">
+  <path d="M50 10L60 48L50 86L40 48Z" fill="#fff8cb"/>
+  <path d="M50 10L60 48H40Z" fill="#ff7955"/>
+  <path d="M50 10L60 48H50Z" fill="#c22c48"/>
+  <path d="M50 48L50 86L40 48Z" fill="#d09357"/>
+</g>
+<circle cx="50" cy="48" r="7" fill="url(#gold)"/>
+<path d="M17 36Q24 13 50 13Q26 20 23 38" fill="#fff" opacity=".45"/></g>
+</svg>

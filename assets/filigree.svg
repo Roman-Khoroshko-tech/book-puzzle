@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 160" preserveAspectRatio="none" fill="#ffe29c">
+  <path d="M2 15Q13 15 13 4H67Q67 15 78 15V140Q67 140 67 151H13Q13 140 2 140Z" fill="none" stroke="#ffd18b" stroke-width="1" opacity=".65"/>
+  <path id="bud" d="M2 11V4H9Q7 9 2 11Zm4 4Q15 16 16 7q1 10-10 8Z"/>
+  <use href="#bud" transform="translate(80) scale(-1 1)"/>
+  <use href="#bud" transform="translate(0 155) scale(1 -1)"/>
+  <use href="#bud" transform="translate(80 155) scale(-1)"/>
+  <path d="M40 0 44 4 40 8 36 4ZM32 4q-7-4-11 0 4 4 11 0Zm16 0q7-4 11 0-4 4-11 0Z"/>
+</svg>

@@ -1,9 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 44 54" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="24" cy="10" r="6" fill="none" stroke="#ffd384" stroke-width="4"/>
-<circle cx="24" cy="34" r="21" fill="#f4b467"/>
-<circle cx="24" cy="34" r="17" fill="#28466e"/>
-<path d="M24 21V24M24 44V47M11 34H14M34 34H37" stroke="#fcd692"/>
-<path d="M14 45L20 30L28 38Z" fill="#ffedbb"/>
-<path d="M34 23L28 38L20 30Z" fill="#ff7879"/>
-<circle cx="24" cy="34" r="3" fill="#ffe696"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 148.5" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="blue" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#72c9c9"/>
+    <stop offset="33%" stop-color="#31637a"/>
+    <stop offset="67%" stop-color="#1a304c"/>
+    <stop offset="100%" stop-color="#151d39"/>
+  </radialGradient>
+</defs>
+<g transform="translate(0 113)"><path d="M39 0H61Q49 12 77 20V25H23V20Q51 13 39 0" fill="url(#brass)"/>
+<ellipse cx="50" cy="24" rx="40" ry="8" fill="url(#bronze)"/>
+<path d="M10 24Q50 34 90 24V30Q50 41 10 30Z" fill="url(#brass)"/>
+<ellipse cx="50" cy="21" rx="27" ry="4" fill="url(#brass)"/></g>
+<circle cx="50" cy="16" r="13" fill="none" stroke="url(#brass)" stroke-width="6"/>
+<rect x="40" y="23" width="20" height="10" rx="2" fill="url(#brass)"/>
+<g transform="translate(0 28)"><circle cx="50" cy="50" r="50" fill="url(#bronze)"/>
+<circle cx="50" cy="48" r="48" fill="url(#brass)"/>
+<circle cx="50" cy="48" r="42" fill="#833b28"/>
+<circle cx="50" cy="48" r="39" fill="url(#blue)"/>
+<circle cx="50" cy="48" r="34" fill="none" stroke="#ffd58a" stroke-width="4" stroke-dasharray="2 6.9"/>
+<path d="M50 12V84M14 48H86" fill="none" stroke="#ffe8a6" stroke-width="3"/>
+<path d="M50 21L56 41L77 48L56 54L50 76L44 54L23 48L44 41Z" fill="#e7bb73"/>
+<g transform="rotate(34 50 48)">
+  <path d="M50 10L60 48L50 86L40 48Z" fill="#fff8cb"/>
+  <path d="M50 10L60 48H40Z" fill="#ff7955"/>
+  <path d="M50 10L60 48H50Z" fill="#c22c48"/>
+  <path d="M50 48L50 86L40 48Z" fill="#d09357"/>
+</g>
+<circle cx="50" cy="48" r="7" fill="url(#gold)"/>
+<path d="M17 36Q24 13 50 13Q26 20 23 38" fill="#fff" opacity=".45"/></g>
 </svg>

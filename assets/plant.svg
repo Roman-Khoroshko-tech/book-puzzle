@@ -1,10 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 1 44.05 57.5" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M24 44V13M23 33L9 23M25 34L38 20" fill="none" stroke="#96ce93" stroke-width="3"/>
-<path d="M23 32Q3 35 3 14Q19 14 23 32" fill="#60b890"/>
-<path d="M24 26Q36 7 20 2Q10 12 24 26" fill="#a8de8e"/>
-<path d="M25 32Q22 13 45 9Q46 28 25 32" fill="#78d2a7"/>
-<path d="M26 31L38 17M10 21L21 31" stroke="#d8f5ad"/>
-<path d="M10 38H38L34 55Q24 60 14 55Z" fill="#cf7253"/>
-<rect x="8" y="34" width="32" height="8" rx="3" fill="#ffa77d"/>
-<path d="M21 49L24 52L27 49" fill="none" stroke="#ffe89c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox=".5 3.75 98 136.25" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <radialGradient id="leafLight" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#e8f398"/>
+    <stop offset="33%" stop-color="#a7d45d"/>
+    <stop offset="67%" stop-color="#47af75"/>
+    <stop offset="100%" stop-color="#1e735e"/>
+  </radialGradient>
+  <radialGradient id="leafDark" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#91c568"/>
+    <stop offset="33%" stop-color="#409f67"/>
+    <stop offset="67%" stop-color="#157566"/>
+    <stop offset="100%" stop-color="#10434c"/>
+  </radialGradient>
+  <linearGradient id="terra">
+    <stop offset="0%" stop-color="#873828"/>
+    <stop offset="20%" stop-color="#ee8344"/>
+    <stop offset="40%" stop-color="#ffb465"/>
+    <stop offset="60%" stop-color="#ed793f"/>
+    <stop offset="80%" stop-color="#b3472e"/>
+    <stop offset="100%" stop-color="#792b2d"/>
+  </linearGradient>
+</defs>
+<path d="M51 98Q55 44 39 20M48 98Q51 62 78 42M49 98Q46 75 15 55" fill="none" stroke="#77a651" stroke-width="4"/>
+<defs><g id="leaf">
+  <path d="M0 0C-29-12-18-47 0-62C15-43 21-13 0 0" fill="url(#leafLight)"/>
+  <path d="M0 0Q-6-26 0-62C15-43 21-13 0 0" fill="url(#leafDark)"/>
+  <path d="M0 0Q-5-24-1-51" stroke="#ebf398" stroke-width="1.6" fill="none"/>
+</g></defs>
+<path d="M17 92L25 134Q50 146 75 134L83 92Z" fill="url(#terra)"/>
+<ellipse cx="50" cy="92" rx="36" ry="9" fill="#ffa460"/>
+<ellipse cx="50" cy="92" rx="32" ry="6" fill="#4b2630"/>
+<path d="M17 94Q52 104 82 94L80 107Q49 118 20 107Z" fill="#782f20" opacity=".7"/>
+<path d="M14 92Q50 106 86 92L85 103Q50 115 15 103Z" fill="url(#terra)"/>
+<path d="M16 94Q50 105 84 94M25 131Q50 139 75 131" stroke="#ffce75" stroke-width="2" fill="none"/>
+<path d="M50 113Q52 120 59 121Q52 122 50 130Q48 122 41 121Q48 120 50 113M34 116l4 4-4 4-4-4M66 116l4 4-4 4-4-4" fill="#ffe3a1"/>
+<use href="#leaf" transform="translate(47 64) rotate(-14)"/>
+<use href="#leaf" transform="translate(55 77) rotate(37) scale(.94 1.07)"/>
+<use href="#leaf" transform="translate(44 84) rotate(-50) scale(1 .91)"/>
+<use href="#leaf" transform="translate(50 92) rotate(56) scale(.9 .94)"/>
+<use href="#leaf" transform="translate(51 94) rotate(6) scale(.88 .85)"/>
+<use href="#leaf" transform="translate(45 95) rotate(-67) scale(.62 .73)"/>
 </svg>

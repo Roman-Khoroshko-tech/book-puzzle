@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-.25 0 196.25 116" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="cream" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffbea"/>
+    <stop offset="33%" stop-color="#ffe1ad"/>
+    <stop offset="67%" stop-color="#e89b68"/>
+    <stop offset="100%" stop-color="#a75846"/>
+  </radialGradient>
+</defs>
+<ellipse cx="98" cy="104" rx="98" ry="12" fill="url(#bronze)"/>
+<path d="M1 100Q98 117 195 100V107Q98 124 1 107Z" fill="url(#brass)"/>
+<g transform="translate(21 0)"><path d="M59 0C-2 0-19 79 34 99Q72 115 98 73C47 90 21 33 59 0" fill="url(#gold)"/>
+<path d="M52 4C-5 20 4 102 73 92Q17 106 6 56Q4 17 52 4" fill="#fffbcd"/>
+<path d="M54 6C21 38 52 93 96 74Q43 103 32 49Q27 25 54 6" fill="#d5782c"/>
+<path d="M52 5Q70 10 72 23V36" stroke="#ffdf80" stroke-width="3" fill="none"/>
+<path d="M72 24L78 41L95 46L78 52L72 69L66 52L49 46L66 41Z" fill="url(#gold)"/>
+<path d="M72 35L74 44L85 46L74 48L72 56L70 48L60 46L70 44Z" fill="#fffad6"/></g>
+<path d="M99 99Q144 102 155 55" stroke="url(#brass)" stroke-width="6" fill="none"/>
+<path d="M151 16L159 46L189 54L159 62L151 91L143 62L113 54L143 46Z" fill="url(#gold)"/>
+<circle cx="151" cy="54" r="9" fill="url(#cream)"/>
+</svg>

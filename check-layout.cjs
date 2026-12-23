@@ -101,9 +101,14 @@ async function check(browser) {
           if (decor.length!==(c.decor?.length ?? 0)) messages.push('Кількість прикрас');
           for (const [i,el] of decor.entries()) {
             const d = c.decor[i], a = box(el), art = getComputedStyle(el,'::after');
+            const encoded = art.backgroundImage.match(/^url\("data:image\/svg\+xml;base64,([^"]+)"\)/);
+            const svg = encoded && new DOMParser().parseFromString(atob(encoded[1]),'image/svg+xml').documentElement;
+            const view = svg?.viewBox?.baseVal;
             if (Math.abs(a.width-d.w*r.width/c.w)>.1 || Math.abs(a.height-d.h*r.height/c.h)>.1 ||
                 Math.abs(a.left-r.left-d.x*r.width/c.w)>.1 || Math.abs(a.top-r.top-d.y*r.height/c.h)>.1 ||
-                art.backgroundSize!=='100% 100%' || !art.backgroundImage.includes('data:image/svg+xml'))
+                art.backgroundSize.split(',')[0]!=='contain' || getComputedStyle(el).boxShadow==='none' ||
+                !view || svg.getAttribute('preserveAspectRatio')!=='xMidYMax meet' ||
+                (d.h>3*d.w && view.height<3*view.width) || (d.w>=2*d.h && view.width<=view.height))
               messages.push('Декор '+d.icon);
           }
         }

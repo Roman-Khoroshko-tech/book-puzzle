@@ -11,6 +11,12 @@ export const FIELD = Object.freeze({
 
 // Fit the 9:16 reference into the usable viewport. Keep controls finger-sized.
 export function layout(width,height) {
+  if (width >= 900 && height >= 600) {
+    const w = Math.min(1150,width-48), h = Math.min(800,height-56);
+    const bag = Math.min(360,h-274);
+    return {wide:true,desktop:true,w,h,header:48,info:106,gap:18,feedback:58,bag,
+      shelfW:Math.floor(w*.54),shelfH:bag+184};
+  }
   if (width >= 460 && height < 540) {
     const w = Math.min(width,960);
     if (height < 300) return {wide:true,shortWide:true,w,h:height,header:36,info:52,gap:4,

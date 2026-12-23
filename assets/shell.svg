@@ -1,5 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.8 6.15 44.5 46.85" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M14 52L17 44Q-7 25 7 21Q5 12 15 14Q19 2 27 11Q36 6 38 16Q48 19 42 26Q50 33 30 44L33 52Z" fill="#efa1a3"/>
-<path d="M9 23L21 42L16 15M26 13L24 42L36 17M40 27L28 42" fill="none" stroke="#ffdfb9"/>
-<path d="M17 46Q23 49 30 46" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-.25 .5 100.25 150.5" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="cream" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffbea"/>
+    <stop offset="33%" stop-color="#ffe1ad"/>
+    <stop offset="67%" stop-color="#e89b68"/>
+    <stop offset="100%" stop-color="#a75846"/>
+  </radialGradient>
+  <linearGradient id="pink" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fff3ce"/>
+    <stop offset="33%" stop-color="#ffbda4"/>
+    <stop offset="67%" stop-color="#e67d79"/>
+    <stop offset="100%" stop-color="#b34361"/>
+  </linearGradient>
+  <linearGradient id="rib">
+    <stop offset="0%" stop-color="#fff9da"/>
+    <stop offset="50%" stop-color="#ffb29d"/>
+    <stop offset="100%" stop-color="#cc5668"/>
+  </linearGradient>
+</defs>
+<path d="M0 137Q50 119 100 137V144Q50 158 0 144Z" fill="url(#bronze)"/>
+<ellipse cx="50" cy="137" rx="50" ry="8" fill="url(#brass)"/>
+<path d="M31 135Q46 124 42 101H58Q54 124 69 135Q50 141 31 135" fill="url(#brass)"/>
+<path d="M29 88C11 74 -8 43 5 36Q3 23 15 20Q18 7 30 10Q37 0 49 4Q66-5 74 10Q88 8 89 24Q103 25 98 45Q100 64 71 88L78 104Q50 118 22 104Z" fill="url(#pink)"/>
+<g fill="url(#rib)">
+  <path d="M46 98L14 25Q6 35 14 48Z"/>
+  <path d="M48 97L28 14Q16 19 24 39Z"/>
+  <path d="M50 95Q25 4 47 5Q56 8 50 95"/>
+  <path d="M52 96Q53-12 72 10Q79 16 52 96"/>
+  <path d="M54 97Q75 4 87 24Q94 39 54 97"/>
+  <path d="M57 97L96 35Q97 56 57 97"/>
+</g>
+<path d="M26 102Q50 109 74 102" fill="none" stroke="#ffe9af" stroke-width="4"/>
+<circle cx="50" cy="98" r="12" fill="url(#cream)"/><circle cx="47" cy="94" r="4" fill="#fffeeb"/>
 </svg>

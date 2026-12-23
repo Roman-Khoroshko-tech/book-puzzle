@@ -1,8 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 8 46 49" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M10 31Q-2 31 4 19Q3 10 16 13H32Q45 10 44 19Q50 31 38 31" fill="#e65952"/>
-<path d="M10 31Q4 9 24 9Q44 9 38 31Q37 44 24 44Q11 44 10 31" fill="#fff2de"/>
-<path d="M17 23V21M31 23V21" stroke-width="3"/>
-<circle cx="24" cy="28" r="5" fill="#ef6767"/>
-<path d="M16 34Q24 42 32 34" fill="none" stroke="#b54759" stroke-width="3"/>
-<path d="M12 45Q18 40 24 46Q30 40 36 45V56L24 51L12 56Z" fill="#6dd9bc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 131" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="jade" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#bef7da"/>
+    <stop offset="33%" stop-color="#5ab7a2"/>
+    <stop offset="67%" stop-color="#226d72"/>
+    <stop offset="100%" stop-color="#14384b"/>
+  </radialGradient>
+  <radialGradient id="cream" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffbea"/>
+    <stop offset="33%" stop-color="#ffe1ad"/>
+    <stop offset="67%" stop-color="#e89b68"/>
+    <stop offset="100%" stop-color="#a75846"/>
+  </radialGradient>
+  <radialGradient id="ruby" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fff0d9"/>
+    <stop offset="33%" stop-color="#ff7466"/>
+    <stop offset="67%" stop-color="#bd2544"/>
+    <stop offset="100%" stop-color="#691334"/>
+  </radialGradient>
+  <radialGradient id="velvet" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#ff9d94"/>
+    <stop offset="33%" stop-color="#e8415c"/>
+    <stop offset="67%" stop-color="#9a1d40"/>
+    <stop offset="100%" stop-color="#591934"/>
+  </radialGradient>
+</defs>
+<defs><g id="eye"><ellipse rx="5" ry="6" fill="#291729"/><circle cx="-1.5" cy="-2" r="1.7" fill="#fff7da"/></g></defs>
+<ellipse cx="50" cy="125" rx="42" ry="6" fill="url(#bronze)"/>
+<path d="M25 86Q50 65 75 86L85 118Q50 133 15 118Z" fill="url(#jade)"/>
+<path d="M18 99L26 122M82 99L74 122" stroke="#174354" stroke-width="3"/>
+<circle cx="50" cy="112" r="5" fill="url(#gold)"/>
+<path d="M50 92Q21 75 26 101Q31 107 50 96Q73 108 76 99Q80 76 50 92" fill="url(#velvet)"/>
+<circle cx="50" cy="94" r="7" fill="url(#gold)"/>
+<g id="curl" fill="url(#ruby)"><circle cx="15" cy="52" r="15"/><circle cx="18" cy="39" r="13"/><circle cx="14" cy="65" r="11"/></g>
+<use href="#curl" transform="translate(100 0) scale(-1 1)"/>
+<ellipse cx="50" cy="55" rx="34" ry="34" fill="url(#cream)"/>
+<path d="M35 36L42 56L28 56M65 36L72 56L58 56" fill="#498482"/>
+<use href="#eye" x="35" y="50"/><use href="#eye" x="65" y="50"/>
+<ellipse cx="50" cy="71" rx="19" ry="11" fill="#fff1cd"/>
+<path d="M36 69Q50 83 64 69" fill="none" stroke="#bf3040" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="60" r="10" fill="url(#ruby)"/>
+<path d="M24 32L43 5L70 29Z" fill="url(#jade)"/>
+<path d="M35 16L47 10L56 17L29 24Z" fill="url(#brass)"/>
+<path d="M20 33Q42 22 72 29" fill="none" stroke="#f3ae49" stroke-width="5" stroke-linecap="round"/>
+<circle cx="43" cy="7" r="7" fill="url(#ruby)"/>
 </svg>

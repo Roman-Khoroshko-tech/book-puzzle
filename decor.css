@@ -10,6 +10,55 @@
 .decor[data-icon="🐈"] { --picture: url("./assets/cat.svg"); font-size: 0; }
 .decor[data-icon="🌙"] { --picture: url("./assets/moon.svg"); font-size: 0; }
 .decor[data-icon="👑"] { --picture: url("./assets/crown.svg"); font-size: 0; }
+/* Ніша збігається з усією зайнятою зоною. Предмет спирається на її нижній край. */
+.decor {
+  container-type: size;
+  --niche:
+    radial-gradient(ellipse 50% 8% at 50% 98%,#200e1cdb,transparent),
+    linear-gradient(to top,#763a29 1px,#e99c57 1px 2px,transparent 2px),
+    linear-gradient(150deg,#2c152766,#5a282c57 45%,#32152a80);
+  --rim: inset 0 0 0 1px #ffc17f94, inset 0 2px 5px #2c112367;
+}
+/* У високих нішах вільну висоту займає точена підставка. Розміри в cqw та
+   cqh вимірюються від прямокутника декору, незалежно від масштабу шафи. */
+@container (aspect-ratio < 4/7) {
+  .decor:is([data-icon="🧸"],[data-icon="🦉"],[data-icon="🐈"],[data-icon="🐚"],
+            [data-icon="🧭"],[data-icon="🌙"],[data-icon="👑"])::after {
+    --lift: clamp(0px,96cqh - var(--figure,154cqw),38cqh);
+  }
+  .decor[data-icon="🦉"]::after { --figure: 168cqw; }
+  .decor[data-icon="🐈"]::after { --figure: 161cqw; }
+}
+@container (aspect-ratio < 7/10) {
+  .decor[data-icon="🪐"]::after { --lift: clamp(0px,96cqh - 102cqw,38cqh); }
+  .decor[data-icon="☕"]::after { --lift: clamp(0px,96cqh - 128cqw,38cqh); }
+}
 .decor::after {
-  content: ''; position: absolute; inset: 0; background: var(--picture,none) center / 100% 100% no-repeat;
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  --base: var(--lift,0px);
+  --art:
+    var(--picture,none) center bottom max(0px,var(--base) - 1px) / contain no-repeat,
+    linear-gradient(#ffdf92 0 6%,#bc6737 7% 16%,#551d2670 17% 27%,transparent 29% 76%,
+      #481d27aa 77% 82%,#f7b657 83% 90%,#713124 91%) center bottom / 96% var(--base) no-repeat,
+    linear-gradient(90deg,#54212b,#b35631 12%,#dd8b4c 20%,#93402b 32%,#662328 81%,#421b2b)
+      center bottom / 82% var(--base) no-repeat;
+  background: var(--art);
+}
+/* У вузьких і широких нішах змінюється композиція, форма предмета залишається сталою. */
+@container (aspect-ratio < 3/5) {
+  .decor[data-icon="🪴"]::after { --picture: url("./assets/plant-tall.svg"); }
+}
+@container (aspect-ratio < 9/20) {
+  .decor[data-icon="🕯️"]::after { --picture: url("./assets/candle-tall.svg"); }
+}
+@container (aspect-ratio < 2/5) {
+  .decor[data-icon="🧭"]::after { --picture: url("./assets/compass-tall.svg"); --lift: 0px; }
+  .decor[data-icon="🌙"]::after { --picture: url("./assets/moon-tall.svg"); --lift: 0px; }
+}
+@container (aspect-ratio > 9/10) {
+  .decor[data-icon="🧭"]::after { --picture: url("./assets/compass-wide.svg"); }
+}
+@container (aspect-ratio > 6/5) {
+  .decor[data-icon="🌙"]::after { --picture: url("./assets/moon-wide.svg"); }
+  .decor[data-icon="🪐"]::after { --picture: url("./assets/planet-wide.svg"); }
 }

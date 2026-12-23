@@ -188,7 +188,8 @@ async function check(browser) {
   await page.route('http://localhost/**',route => {
     const name = new URL(route.request().url()).pathname.slice(1);
     if (name==='levels.json') return route.fulfill({json:exported});
-    if (!['index.html','style.css','decor.css','motion.mjs','app.mjs','engine.mjs','session.mjs'].includes(name) &&
+    if (!['index.html','style.css','decor.css','ambience.css','bindings.css','controls.css',
+        'motion.mjs','app.mjs','engine.mjs','session.mjs','cabinet.mjs','bindings.mjs'].includes(name) &&
         !/^assets\/[\w-]+\.(png|webp|svg)$/.test(name)) return route.abort();
     return route.fulfill({path:path.join(__dirname,name)});
   });

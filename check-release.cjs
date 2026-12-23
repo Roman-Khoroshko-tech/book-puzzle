@@ -6,11 +6,15 @@ const assert = require('node:assert/strict');
 const campaign = require('./levels.json');
 const solutions = require('./docs/solutions.json');
 const files = ['index.html','engine.mjs','session.mjs','app.mjs','levels.json','style.css','decor.css','motion.mjs',
+  'cabinet.mjs','bindings.mjs','ambience.css','bindings.css','controls.css',
   ...readdirSync(path.join(__dirname,'assets')).map(name=>'assets/'+name)];
-const types = {html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',
+const pagesFiles = ['index.html','manifest.webmanifest','sw.js','assets/icon-180.png','assets/icon-192.png','assets/icon-512.png'];
+const types = {webmanifest:'application/manifest+json',js:'text/javascript',html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',
   svg:'image/svg+xml',png:'image/png',webp:'image/webp'};
 const site = createServer((req,res) => {
-  const name = req.url==='/book-puzzle/' ? '_site/index.html' :
+  const route = req.url.split('?')[0];
+  const published = pagesFiles.find(f=>'/book-puzzle/'+f===route);
+  const name = route==='/book-puzzle/' ? '_site/index.html' : published ? '_site/'+published :
     files.find(f => '/source/'+f === req.url);
   if (!name) return res.writeHead(404).end();
   res.writeHead(200,{'Content-Type':types[name.split('.').at(-1)]});
@@ -35,6 +39,51 @@ async function center(page,selector) {
 async function tap(page,selector) {
   const p = await center(page,selector);
   await page.touchscreen.tap(p.x,p.y);
+}
+
+async function checkInstall(context,root) {
+  const page = context.pages()[0];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(root);
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL),root+'sw.js');
+  const cdp = await page.context().newCDPSession(page);
+  const manifest = await cdp.send('Page.getAppManifest');
+  assert.deepEqual(manifest.errors,[]);
+  const data = JSON.parse(manifest.data);
+  for (const name of [data.name,data.short_name,await page.title(),await page.textContent('#logo'),
+    ...await page.locator('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]').evaluateAll(
+      nodes=>nodes.map(node=>node.content))]) assert.equal(name,'Ще одну книжку!');
+  assert.equal(data.display,'standalone');
+  for (const key of ['id','start_url','scope']) assert.equal(new URL(data[key],root).href,root);
+  assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors,[]);
+  assert.equal(await page.locator('#install, #install-guide').count(),0);
+  assert.ok(await page.evaluate(()=>window.dispatchEvent(new Event('beforeinstallprompt',{cancelable:true}))),
+    'Гра залишає встановлення браузеру');
+  await page.context().setOffline(true);
+  const response = await page.reload();
+  assert.ok(response.fromServiceWorker());
+  await page.tap('#start');
+  assert.equal(await page.locator('#levels option').count(),50);
+  await page.tap('#tray [data-book="a"]');
+  const shelf = await page.locator('[data-cell="top"]').boundingBox();
+  await page.touchscreen.tap(shelf.x+shelf.width/8,shelf.y+shelf.height*7/11);
+  await page.waitForSelector('.shelved');
+  assert.ok((await page.goto(root+'index.html?offline=1')).fromServiceWorker());
+  await page.tap('#start');
+  await page.waitForSelector('.shelved');
+  for (const size of [180,192,512]) {
+    const dimensions = await page.evaluate(async n=>{
+      const icon = new Image();
+      icon.src = './assets/icon-'+n+'.png';
+      await icon.decode();
+      return [icon.naturalWidth,icon.naturalHeight];
+    },size);
+    assert.deepEqual(dimensions,[size,size]);
+  }
+  await page.close();
+  console.log('Маніфест, встановлюваність, іконки та відновлення ходу без мережі перевірено');
 }
 
 async function gesture(page) {
@@ -133,7 +182,8 @@ async function play(page,levels) {
       await tap(page,selector);
       assert.equal(await page.getAttribute(selector,'aria-pressed'),'true',l.id+' · вибір '+id);
       if (l.id==='collection' && id==='key') {
-        assert.equal(await page.locator(selector+' span').textContent(),'Злий клоун');
+        assert.equal(await page.locator(selector+' .binding b').textContent(),'Злий клоун');
+        assert.equal(await page.locator(selector+' .binding strong').textContent(),b.genre);
         assert.match(await page.textContent('#status'),/Злий клоун.*Фігурка клоуна/);
       }
       if (turned) await tap(page,'#rotate');
@@ -184,6 +234,11 @@ async function play(page,levels) {
   try {
     await new Promise(resolve => site.listen(0,'127.0.0.1',resolve));
     const base = 'http://127.0.0.1:'+site.address().port;
+    // Chrome не дозволяє встановлення в анонімному режимі browser.newPage().
+    const context = await chromium.launchPersistentContext('',{channel:'chrome',
+      viewport:{width:360,height:640},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    try { await checkInstall(context,base+'/book-puzzle/'); }
+    finally { await context.close(); }
     const source = await pageFor(browser);
     await source.goto(base+'/source/index.html');
     await source.tap('#help');
@@ -218,7 +273,7 @@ async function play(page,levels) {
         getComputedStyle(el,'::after').backgroundSize];
     });
     assert.deepEqual(grid.slice(0,2),[3,7]);
-    assert.match(grid[2],/px .*px, .*px .*px/);
+    assert.match(grid[2],/px .*px, .*px .*px, contain/);
     const start = await center(source,'#tray [data-book="forest"]');
     const wide = await source.locator('[data-cell="wide"]').boundingBox();
     await source.mouse.move(start.x,start.y);

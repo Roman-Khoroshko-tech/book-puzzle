@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.25 0 95.75 272.5" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="gold" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fffacb"/>
+    <stop offset="33%" stop-color="#ffd466"/>
+    <stop offset="67%" stop-color="#d57527"/>
+    <stop offset="100%" stop-color="#864022"/>
+  </radialGradient>
+  <radialGradient id="blue" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#72c9c9"/>
+    <stop offset="33%" stop-color="#31637a"/>
+    <stop offset="67%" stop-color="#1a304c"/>
+    <stop offset="100%" stop-color="#151d39"/>
+  </radialGradient>
+</defs>
+<g transform="translate(0 237)"><path d="M39 0H61Q49 12 77 20V25H23V20Q51 13 39 0" fill="url(#brass)"/>
+<ellipse cx="50" cy="24" rx="40" ry="8" fill="url(#bronze)"/>
+<path d="M10 24Q50 34 90 24V30Q50 41 10 30Z" fill="url(#brass)"/>
+<ellipse cx="50" cy="21" rx="27" ry="4" fill="url(#brass)"/></g>
+<rect x="42" y="95" width="16" height="153" rx="5" fill="url(#brass)"/>
+<path d="M47 233Q-8 185 47 123M52 233Q110 176 52 123" stroke="url(#brass)" stroke-width="5" fill="none"/>
+<ellipse cx="50" cy="178" rx="24" ry="27" fill="url(#gold)"/>
+<ellipse cx="50" cy="178" rx="18" ry="21" fill="url(#blue)"/>
+<path d="M50 160L54 174L64 178L54 182L50 196L46 182L36 178L46 174Z" fill="#ffdf84"/>
+<path d="M32 111H68V122H32M32 234H68V244H32" fill="url(#brass)"/>
+<path d="M59 0C-2 0-19 79 34 99Q72 115 98 73C47 90 21 33 59 0" fill="url(#gold)"/>
+<path d="M52 4C-5 20 4 102 73 92Q17 106 6 56Q4 17 52 4" fill="#fffbcd"/>
+<path d="M54 6C21 38 52 93 96 74Q43 103 32 49Q27 25 54 6" fill="#d5782c"/>
+<path d="M52 5Q70 10 72 23V36" stroke="#ffdf80" stroke-width="3" fill="none"/>
+<path d="M72 24L78 41L95 46L78 52L72 69L66 52L49 46L66 41Z" fill="url(#gold)"/>
+<path d="M72 35L74 44L85 46L74 48L72 56L70 48L60 46L70 44Z" fill="#fffad6"/>
+</svg>

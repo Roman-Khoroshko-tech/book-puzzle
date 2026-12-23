@@ -1,6 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.55 8.25 43.55 39.75" preserveAspectRatio="none" stroke="#39203c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="24" cy="30" r="17" fill="#b998ed"/>
-<path d="M11 24Q22 25 31 17M19 43Q32 40 38 33" fill="none" stroke="#7b61b0" stroke-width="4"/>
-<path d="M8 30C-19 61 65 12 39 20L38 18C66 13 -13 69 7 27Z" fill="#ffdc86" stroke="#ffdc86"/>
-<path d="M9 8Q9 15 14 15Q9 15 9 21Q9 15 4 15Q9 15 9 8" fill="#fff8b1" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.25 7 97.75 93.5" preserveAspectRatio="xMidYMax meet">
+<defs>
+  <linearGradient id="brass">
+    <stop offset="0%" stop-color="#934321"/>
+    <stop offset="20%" stop-color="#ffd584"/>
+    <stop offset="40%" stop-color="#fff0ac"/>
+    <stop offset="60%" stop-color="#e89a37"/>
+    <stop offset="80%" stop-color="#9a431d"/>
+    <stop offset="100%" stop-color="#f3ae50"/>
+  </linearGradient>
+  <linearGradient id="bronze">
+    <stop offset="0%" stop-color="#51212a"/>
+    <stop offset="25%" stop-color="#a55330"/>
+    <stop offset="50%" stop-color="#ef9a4c"/>
+    <stop offset="75%" stop-color="#8e4027"/>
+    <stop offset="100%" stop-color="#57212a"/>
+  </linearGradient>
+  <radialGradient id="orb" cx="31%" cy="22%" r="83%">
+    <stop offset="0%" stop-color="#fff0cd"/>
+    <stop offset="25%" stop-color="#dcb2f3"/>
+    <stop offset="50%" stop-color="#915ccb"/>
+    <stop offset="75%" stop-color="#523489"/>
+    <stop offset="100%" stop-color="#322453"/>
+  </radialGradient>
+</defs>
+<g transform="translate(0 65)"><path d="M39 0H61Q49 12 77 20V25H23V20Q51 13 39 0" fill="url(#brass)"/>
+<ellipse cx="50" cy="24" rx="40" ry="8" fill="url(#bronze)"/>
+<path d="M10 24Q50 34 90 24V30Q50 41 10 30Z" fill="url(#brass)"/>
+<ellipse cx="50" cy="21" rx="27" ry="4" fill="url(#brass)"/></g>
+<g transform="rotate(-19 50 40)">
+  <ellipse cx="50" cy="40" rx="48" ry="10" fill="none" stroke="url(#brass)" stroke-width="6"/>
+  <circle cx="50" cy="40" r="33" fill="url(#orb)"/>
+  <path d="M23 21Q51 31 77 21Q53 39 23 21M21 55Q50 70 79 55Q54 78 21 55" fill="#f7a9ca" opacity=".8"/>
+  <path d="M18 31Q52 42 82 31M27 63Q51 74 72 64" fill="none" stroke="#5f3a8c" stroke-width="4"/>
+  <path d="M2 40A48 11 0 0 0 98 40" fill="none" stroke="url(#brass)" stroke-width="7"/>
+  <path d="M2 39A48 11 0 0 0 98 39M28 26Q34 14 47 13" fill="none" stroke="#fff2b5" stroke-width="2"/>
+</g>
 </svg>
